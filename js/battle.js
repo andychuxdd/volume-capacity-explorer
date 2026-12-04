@@ -214,7 +214,7 @@
       showPose("battle-boss", bossPoses, "hit");
       flash("battle-player", "lunge");
       flash("battle-boss", "hurt");
-      castSkill("水滴衝擊");
+      castSkill("探險衝擊");
       impact("battle-boss");
       spawnText("battle-boss", bossHp <= 0 ? "擊破" : "-1", "skill-hit");
       shake(bossHp <= 0);

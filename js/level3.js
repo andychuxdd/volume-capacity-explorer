@@ -33,8 +33,9 @@
   }
 
   function setMascot(name) {
-    var file = name === "think" ? "oops" : name;
-    document.getElementById("mascot").src = "assets/mascot/" + file + ".png";
+    var img = document.getElementById("mascot");
+    img.src = Hero.cue(name);
+    img.alt = Hero.label() || "校服探險家";
   }
 
   function banner(host, fb) {
@@ -216,6 +217,11 @@
       document.querySelector(".action-bar").hidden = true;
       document.getElementById("done").hidden = false;
       document.getElementById("done-text").textContent = "你得到 " + sessionStars + " 顆星星。水位線要由杯的內緣畫到另一邊內緣。";
+      var victory = document.getElementById("victory-hero");
+      if (victory) {
+        victory.src = Hero.src("attack");
+        victory.alt = Hero.label() || "校服探險家";
+      }
       return;
     }
     document.getElementById("next").hidden = false;

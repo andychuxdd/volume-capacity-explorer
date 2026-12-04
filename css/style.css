@@ -508,7 +508,10 @@ h1, h2, .blue {
 .mascot-inline {
   width: 72px;
   height: 88px;
+  max-width: 100%;
   object-fit: contain;
+  object-position: center bottom;
+  flex: none;
 }
 
 .lv3 {
@@ -1017,7 +1020,10 @@ body.battle-page .btn {
 
 .draw-row img {
   width: 96px;
-  height: auto;
+  height: 112px;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center bottom;
 }
 
 body.battle-page #draw-canvas {
@@ -1040,7 +1046,12 @@ body.battle-page .option canvas { height: 150px; }
 .mark.bad { background: #8d2d22; }
 
 .done-card { text-align: center; }
-.done-card img { width: 140px; }
+.done-card img {
+  width: 140px;
+  height: 140px;
+  max-width: 100%;
+  object-fit: contain;
+}
 
 @media (min-width: 720px) {
   .choice-grid { grid-template-columns: 1fr 1fr; }

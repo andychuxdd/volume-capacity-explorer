@@ -166,9 +166,33 @@ function assertRgba1024(file) {
   assert.strictEqual(buf[25], 6, file);
 }
 
+function testNoOldMascot() {
+  const files = fs.readdirSync(root).filter(function (name) { return name.endsWith(".html"); });
+  fs.readdirSync(path.join(root, "js")).forEach(function (name) {
+    if (name.endsWith(".js")) files.push(path.join("js", name));
+  });
+  files.forEach(function (file) {
+    const text = fs.readFileSync(path.join(root, file), "utf8");
+    assert.strictEqual(text.indexOf("水滴實驗員"), -1, file + " still names the old mascot");
+    assert.strictEqual(text.indexOf("assets/mascot/"), -1, file + " still loads the old mascot");
+    assert.strictEqual(text.indexOf("水滴衝擊"), -1, file + " still uses the old skill name");
+  });
+  const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.ok(home.indexOf("跟隨校服探險家") !== -1, "home lead does not name the uniform explorer");
+  assert.ok(home.indexOf("player-boy-idle.png") !== -1, "home has no fallback explorer");
+  ["level1.html", "level2.html", "level3.html"].forEach(function (file) {
+    const text = fs.readFileSync(path.join(root, file), "utf8");
+    assert.ok(text.indexOf('id="player-label"') !== -1, file + " has no hero label");
+  });
+  const hero = fs.readFileSync(path.join(root, "js/hero.js"), "utf8");
+  assert.ok(hero.indexOf("cue:") !== -1 || hero.indexOf("cue :") !== -1, "hero has no pose map");
+  assert.ok(fs.readFileSync(path.join(root, "js/battle.js"), "utf8").indexOf("探險衝擊") !== -1);
+}
+
 testMazes();
 testPour();
 testDraw();
 testUnitsInSource();
 testHeroGate();
+testNoOldMascot();
 console.log("logic checks passed");

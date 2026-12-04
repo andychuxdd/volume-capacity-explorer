@@ -30,6 +30,11 @@
       var who = read() === "girl" ? "player-girl" : "player-boy";
       return "assets/battle/" + who + "-" + name + ".png";
     },
+    cue: function (name) {
+      if (name === "cheer") return this.src("attack");
+      if (name === "oops") return this.src("hit");
+      return this.src("idle");
+    },
     require: function () {
       if (read()) return;
       document.documentElement.classList.add("need-hero");
@@ -45,8 +50,26 @@
   };
 
   function paint() {
+    var label = Hero.label() || "男探險家（校服）";
     var img = document.getElementById("battle-player");
     if (img && read()) img.src = Hero.src();
+    var brand = document.getElementById("brand-hero");
+    if (brand) {
+      brand.src = Hero.src();
+      brand.alt = label;
+    }
+    var name = document.getElementById("player-label");
+    if (name) name.textContent = Hero.label() || "校服探險家";
+    var mascot = document.getElementById("mascot");
+    if (mascot) {
+      mascot.src = Hero.src("idle");
+      mascot.alt = label;
+    }
+    var victory = document.getElementById("victory-hero");
+    if (victory) {
+      victory.src = Hero.src("attack");
+      victory.alt = label;
+    }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paint);

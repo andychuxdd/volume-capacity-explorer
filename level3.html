@@ -27,7 +27,7 @@
       <section class="battle-scene" aria-label="戰鬥場面">
         <div class="hp-row">
           <div class="hp-card">
-            <span>水滴實驗員</span>
+            <span id="player-label">校服探險家</span>
             <div class="hp-track"><div id="player-hp-fill" class="hp-fill player"></div></div>
             <b id="player-hp-text">6/6</b>
           </div>
@@ -51,7 +51,7 @@
               <p id="draw-prompt"></p>
             </div>
             <div class="draw-row">
-              <img id="mascot" src="assets/mascot/point.png" alt="水滴實驗員指向杯的內緣">
+              <img id="mascot" class="mascot-inline" src="assets/battle/player-boy-idle.png" alt="男探險家（校服）">
               <canvas id="draw-canvas" aria-label="在量杯側視圖內畫出水位線"></canvas>
             </div>
             <p class="cup-caption">記得由杯的內緣畫到另一邊內緣</p>
@@ -72,7 +72,7 @@
           <a class="btn ghost" href="index.html">回到地圖</a>
         </div>
         <section class="panel done-card" id="done" hidden>
-          <img src="assets/mascot/cheer.png" alt="">
+          <img id="victory-hero" src="assets/battle/player-boy-attack.png" alt="男探險家（校服）">
           <h2>刻度魔王退卻了！</h2>
           <p id="done-text"></p>
           <div class="action-row" style="justify-content:center;margin-top:12px">

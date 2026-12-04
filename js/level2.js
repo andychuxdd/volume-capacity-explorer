@@ -33,7 +33,8 @@
   }
 
   function setMascot(name) {
-    mascot.src = "assets/mascot/" + name + ".png";
+    mascot.src = Hero.cue(name);
+    mascot.alt = Hero.label() || "校服探險家";
   }
 
   function updateReadout() {

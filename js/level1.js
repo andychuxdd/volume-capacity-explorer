@@ -278,7 +278,7 @@
       this.load.image("gate-open", "assets/tiles/door-open.png");
       this.load.image("exit", "assets/tiles/icon-flag.png");
       this.load.image("droplet", "assets/tiles/icon-droplet.png");
-      this.load.image("player", "assets/mascot/cheer.png");
+      this.load.image("player", Hero.src());
     }
 
     create() {
@@ -309,7 +309,7 @@
         }
       }
       this.player = this.add.image(px * TILE + TILE / 2, py * TILE + TILE / 2, "player");
-      this.player.setDisplaySize(58, 70);
+      this.player.setDisplaySize(56, 56);
       this.player.setDepth(5);
       this.input.on("pointerdown", function (pointer) {
         swipe = { x: pointer.x, y: pointer.y };
