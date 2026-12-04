@@ -44,7 +44,7 @@
         <div id="battle-shot" class="battle-shot" hidden></div>
       </section>
       <div class="battle-play">
-    <div class="play pour-layout">
+    <div class="play pour-layout play-scroll">
       <section class="panel">
         <img id="mascot" class="mascot-inline" src="assets/battle/player-boy-idle.png" alt="男探險家（校服）">
         <p class="prompt" id="prompt"></p>
@@ -55,17 +55,17 @@
           <p>「升高至」或「下降至」是變化後的刻度：新水位就是句子裡那個數。</p>
         </details>
         <div id="feedback"></div>
-        <div class="action-row" style="margin-top:12px">
-          <button type="button" class="btn orange" id="pour-btn" disabled>倒入這個水位</button>
-          <button type="button" class="btn ghost" id="retry-btn" hidden>再試一次</button>
-          <button type="button" class="btn teal" id="next-btn" hidden>下一題</button>
-        </div>
       </section>
       <section class="panel">
         <div id="pour-host" class="pour-host"></div>
         <p class="help-line">上下拖動對準刻度。在水砲上向後拉再放手就會倒水，也可以按橙色按鈕。</p>
       </section>
     </div>
+        <div class="play-dock action-row">
+          <button type="button" class="btn orange" id="pour-btn" disabled>倒入這個水位</button>
+          <button type="button" class="btn ghost" id="retry-btn" hidden>再試一次</button>
+          <button type="button" class="btn teal" id="next-btn" hidden>下一題</button>
+        </div>
       </div>
     </div>
   </div>

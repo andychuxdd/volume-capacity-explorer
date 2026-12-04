@@ -60,7 +60,9 @@
     feedback.innerHTML = "";
     retryBtn.hidden = true;
     nextBtn.hidden = true;
+    pourBtn.hidden = false;
     pourBtn.disabled = true;
+    clearDockExtras();
     nextBtn.textContent = index === questions.length - 1 ? "完成關卡" : "下一題";
     setMascot("point");
     updateReadout();
@@ -69,6 +71,21 @@
       sceneRef.rebuildLabels();
       sceneRef.dirty = true;
     }
+  }
+
+  function clearDockExtras() {
+    pourBtn.parentElement.querySelectorAll("[data-dock-extra]").forEach(function (node) {
+      node.remove();
+    });
+  }
+
+  function addDockLink(href, label, kind) {
+    var link = document.createElement("a");
+    link.className = "btn " + kind;
+    link.href = href;
+    link.textContent = label;
+    link.setAttribute("data-dock-extra", "1");
+    pourBtn.parentElement.appendChild(link);
   }
 
   function showDone() {
@@ -81,11 +98,7 @@
     nextBtn.hidden = true;
     retryBtn.hidden = true;
     setMascot("cheer");
-    var home = document.createElement("a");
-    home.className = "btn teal";
-    home.href = "index.html";
-    home.textContent = "回主頁";
-    feedback.appendChild(home);
+    addDockLink("index.html", "回主頁", "teal");
   }
 
   function onPoured() {
@@ -108,16 +121,8 @@
       if (blow.bossDead) {
         finished = true;
         nextBtn.hidden = true;
-        var next = document.createElement("a");
-        next.className = "btn teal";
-        next.href = "level3.html";
-        next.textContent = "下一關";
-        var home = document.createElement("a");
-        home.className = "btn ghost";
-        home.href = "index.html";
-        home.textContent = "回主頁";
-        feedback.appendChild(next);
-        feedback.appendChild(home);
+        addDockLink("level3.html", "下一關", "teal");
+        addDockLink("index.html", "回主頁", "ghost");
       } else {
         nextBtn.hidden = false;
       }
@@ -132,8 +137,9 @@
         again.type = "button";
         again.className = "btn orange";
         again.textContent = "再試一次";
+        again.setAttribute("data-dock-extra", "1");
         again.addEventListener("click", restartLevel);
-        feedback.appendChild(again);
+        pourBtn.parentElement.appendChild(again);
       } else {
         retryBtn.hidden = false;
         if (kind === "trap") hint.open = true;

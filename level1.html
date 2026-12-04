@@ -44,15 +44,9 @@
         <div id="battle-shot" class="battle-shot" hidden></div>
       </section>
       <div class="battle-play">
-        <div class="play maze-layout">
-          <section class="panel">
+        <div class="play maze-layout play-scroll">
+          <section class="panel maze-panel">
             <div id="maze-host" class="maze-host"></div>
-            <div class="dpad" role="group" aria-label="移動">
-              <button type="button" class="dpad-btn" data-dir="up" aria-label="向上">上</button>
-              <button type="button" class="dpad-btn" data-dir="left" aria-label="向左">左</button>
-              <button type="button" class="dpad-btn" data-dir="down" aria-label="向下">下</button>
-              <button type="button" class="dpad-btn" data-dir="right" aria-label="向右">右</button>
-            </div>
             <p class="help-line">滑動迷宮，或按方向鍵。走到閘門，選出正確單位。</p>
           </section>
           <aside class="panel">
@@ -61,6 +55,12 @@
             <div class="fact" id="gate-dots"></div>
             <p class="help-line">記住：1 cm³ = 1 mL，1 L = 1000 cm³ = 1000 mL，1 m³ = 1000 L。</p>
           </aside>
+        </div>
+        <div class="play-dock dpad" role="group" aria-label="移動">
+          <button type="button" class="dpad-btn" data-dir="up" aria-label="向上">上</button>
+          <button type="button" class="dpad-btn" data-dir="left" aria-label="向左">左</button>
+          <button type="button" class="dpad-btn" data-dir="down" aria-label="向下">下</button>
+          <button type="button" class="dpad-btn" data-dir="right" aria-label="向右">右</button>
         </div>
       </div>
     </div>
