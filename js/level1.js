@@ -2,7 +2,7 @@
   "use strict";
 
   var TILE = 64;
-  var DOOR = 104;
+  var DOOR = 64;
   var stages = Content.level1.stages;
   var stageIndex = 0;
   var maze = null;

@@ -65,7 +65,7 @@ function testMazes() {
   const level1 = fs.readFileSync(path.join(root, "js/level1.js"), "utf8");
   assert.strictEqual(level1.indexOf("四種轉換都練習過了"), -1);
   assert.ok(level1.indexOf("五間實驗房都完成了") !== -1);
-  assert.ok(level1.indexOf("DOOR") !== -1);
+  assert.ok(level1.indexOf("var DOOR = 64") !== -1, "doors should fit one maze tile");
   const answerAt = level1.indexOf("function handleAnswer");
   const blowAt = level1.indexOf("Battle.hitBoss()", answerAt);
   const closeAt = level1.indexOf("afterPopupClosed", answerAt);
