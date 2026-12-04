@@ -215,7 +215,9 @@
     create() {
       sceneRef = this;
       this.g = this.add.graphics();
+      this.g.setDepth(1);
       this.labels = this.add.container(0, 0);
+      this.labels.setDepth(2);
       this.pull = 0;
       this.pulling = false;
       this.aiming = false;
@@ -360,11 +362,10 @@
       g.strokePath();
 
       var wy = geom.volumeToY(waterLevel);
-      var scaleGutter = 78;
-      var waterLeft = geom.innerLeft + 3;
-      var waterRight = geom.innerRight - scaleGutter;
+      var waterLeft = geom.wallX(wy, "left");
+      var waterRight = geom.wallX(wy, "right");
       g.fillStyle(0x7fe0ef, 0.95);
-      g.fillRect(waterLeft, wy, Math.max(8, waterRight - waterLeft), geom.innerBottom - wy);
+      g.fillRect(waterLeft, wy, waterRight - waterLeft, geom.innerBottom - wy);
       g.lineStyle(4, 0x0e9aa7, 1);
       g.lineBetween(waterLeft, wy, waterRight, wy);
 
@@ -380,12 +381,12 @@
       if (Math.abs(waterLevel - q.start) > 0.001) {
         var sy = geom.volumeToY(q.start);
         g.lineStyle(2, 0x0a7f8a, 0.9);
-        g.lineBetween(waterLeft, sy, waterRight, sy);
+        g.lineBetween(geom.wallX(sy, "left"), sy, geom.wallX(sy, "right"), sy);
       }
 
       if (aimed) {
         g.lineStyle(3, 0xff7a1a, 1);
-        g.lineBetween(waterLeft, aimY, waterRight, aimY);
+        g.lineBetween(geom.wallX(aimY, "left"), aimY, geom.wallX(aimY, "right"), aimY);
       }
 
       if (this.pouring) {

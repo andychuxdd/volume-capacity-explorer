@@ -353,16 +353,41 @@ h1, h2, .blue {
 
 .play.pour-layout > .panel:first-child {
   min-height: 0;
-  overflow: auto;
+  max-height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.play.pour-layout .mascot-inline {
+  width: 48px;
+  height: 52px;
+}
+
+.play.pour-layout .prompt,
+.play.pour-layout .aim-readout {
+  margin: 2px 0;
+}
+
+.play.pour-layout .rules {
+  margin: 4px 0;
+}
+
+.play.pour-layout #feedback {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .play.pour-layout .action-row {
+  flex: none;
   flex-wrap: wrap;
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
+  position: static;
+  margin-top: 8px;
   background: var(--card);
-  padding-top: 10px;
+}
+
+body.battle-page .play.pour-layout .btn {
+  min-height: 52px;
 }
 
 .panel {
@@ -833,7 +858,7 @@ body.battle-page .topbar img { display: none; }
     -2px 0 0 #163a45,
     0 -2px 0 #163a45;
   pointer-events: none;
-  animation: dmg-float 0.85s ease-out forwards;
+  animation: dmg-float 1.3s ease-out forwards;
 }
 .dmg.skill-hit { color: #ffe08a; }
 .dmg.hurt { color: #ffd2cb; }
@@ -851,7 +876,7 @@ body.battle-page .topbar img { display: none; }
   letter-spacing: 0.14em;
   background: linear-gradient(90deg, transparent, rgba(12, 36, 44, 0.88), transparent);
   pointer-events: none;
-  animation: skill-in 0.7s ease-out forwards;
+  animation: skill-in 1.3s ease-out forwards;
 }
 
 .hit-burst {
@@ -869,7 +894,7 @@ body.battle-page .topbar img { display: none; }
     18px 22px 0 -5px #fff,
     -20px 16px 0 -5px #ffd2cb;
   pointer-events: none;
-  animation: burst 0.42s ease-out forwards;
+  animation: burst 1.15s ease-out forwards;
 }
 
 .battle-flash {
@@ -878,11 +903,11 @@ body.battle-page .topbar img { display: none; }
   z-index: 4;
   background: rgba(255, 255, 255, 0.45);
   pointer-events: none;
-  animation: flash-out 0.28s ease-out forwards;
+  animation: flash-out 0.85s ease-out forwards;
 }
 
-.battle-scene.shake { animation: scene-shake 0.42s linear; }
-.battle-scene.shake-hard { animation: scene-shake-hard 0.55s linear; }
+.battle-scene.shake { animation: scene-shake 1.15s linear; }
+.battle-scene.shake-hard { animation: scene-shake-hard 1.35s linear; }
 
 .fighter {
   position: absolute;
@@ -901,7 +926,7 @@ body.battle-page .topbar img { display: none; }
 .fighter.boss { right: 2%; transform-origin: 50% 100%; }
 .fighter.lunge.player { transform: translateX(8%) scale(1.03); }
 .fighter.lunge.boss { transform: translateX(-7%) scale(1.03); }
-.fighter.hurt { animation: battle-hurt 0.45s linear; }
+.fighter.hurt { animation: battle-hurt 1.15s linear; }
 
 .battle-shot {
   position: absolute;
@@ -917,8 +942,8 @@ body.battle-page .topbar img { display: none; }
   pointer-events: none;
 }
 
-.battle-shot.to-boss { left: 18%; animation: shot-boss 0.48s ease-in forwards; }
-.battle-shot.to-player { right: 18%; animation: shot-player 0.48s ease-in forwards; }
+.battle-shot.to-boss { left: 18%; animation: shot-boss 1.05s ease-in forwards; }
+.battle-shot.to-player { right: 18%; animation: shot-player 1.05s ease-in forwards; }
 
 @keyframes shot-boss {
   from { left: 16%; opacity: 0.2; transform: scaleX(0.4); }
@@ -985,18 +1010,22 @@ body.battle-page .topbar img { display: none; }
 
 .battle-play {
   min-height: 0;
-  overflow: auto;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  -webkit-overflow-scrolling: touch;
 }
 
 .battle-play .play,
 .battle-play .lv3 {
   flex: 1;
   min-height: 0;
-  overflow: auto;
+  overflow: hidden;
+}
+
+body.battle-page .play.pour-layout {
+  height: 100%;
+  overflow: hidden;
 }
 
 .battle-play .action-bar {

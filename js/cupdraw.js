@@ -144,7 +144,7 @@
       max: challenge.max,
       step: challenge.step,
       unit: challenge.unit,
-      trapezoid: true,
+      trapezoid: false,
     });
     var state = { cssW: cssW, cssH: cssH, fontSize: cssH < 220 ? 13 : 16 };
     var targetY = geom.volumeToY(challenge.target);

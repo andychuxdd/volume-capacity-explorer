@@ -65,7 +65,28 @@ function testMazes() {
   const level1 = fs.readFileSync(path.join(root, "js/level1.js"), "utf8");
   assert.strictEqual(level1.indexOf("四種轉換都練習過了"), -1);
   assert.ok(level1.indexOf("五間實驗房都完成了") !== -1);
-  assert.ok(level1.indexOf("var DOOR = 64") !== -1, "doors should fit one maze tile");
+  assert.ok(level1.indexOf("var DOOR_W = 64") !== -1, "doors should be one tile wide");
+  assert.ok(level1.indexOf("var DOOR_H = 80") !== -1, "doors should stand within two tiles");
+  assert.ok(level1.indexOf("POSE_MS = 1500") !== -1, "result sheet should wait for the longer effects");
+  const shapes = [];
+  const shapeMirrors = [];
+  Content.level1.stages.forEach(function (stage, index) {
+    const maze = CapVol.buildMaze(stage.questions.length, index);
+    const shape = maze.grid.map(function (row) {
+      return row.replace(/[SXo0-9]/g, ".");
+    }).join("");
+    shapes.push(shape);
+    shapeMirrors.push(maze.grid.map(function (row) {
+      return row.replace(/[SXo0-9]/g, ".").split("").reverse().join("");
+    }).join(""));
+  });
+  shapes.forEach(function (shape, index) {
+    shapes.forEach(function (other, otherIndex) {
+      if (index >= otherIndex) return;
+      assert.notStrictEqual(shape, other, "rooms " + index + " and " + otherIndex + " share a maze");
+      assert.notStrictEqual(shape, shapeMirrors[otherIndex], "room " + index + " mirrors room " + otherIndex);
+    });
+  });
   const answerAt = level1.indexOf("function handleAnswer");
   const blowAt = level1.indexOf("Battle.hitBoss()", answerAt);
   const closeAt = level1.indexOf("afterPopupClosed", answerAt);
@@ -103,7 +124,7 @@ function testPour() {
 }
 
 function testDraw() {
-  const challenge = Object.assign({ trapezoid: true }, Content.level3.challenges[0]);
+  const challenge = Object.assign({ trapezoid: false }, Content.level3.challenges[0]);
   assert.strictEqual(challenge.target, 350);
   assert.strictEqual(challenge.unit, "mL");
   assert.ok(challenge.prompt.indexOf("350 mL") !== -1);
@@ -111,7 +132,8 @@ function testDraw() {
   const box = { x: 40, y: 20, w: 280, h: 420 };
   const geom = CapVol.cupMetrics(box, challenge);
   assert.strictEqual(geom.unit, "mL");
-  assert.strictEqual(geom.trapezoid, true);
+  assert.strictEqual(geom.trapezoid, false);
+  assert.ok(Math.abs((geom.topRight - geom.topLeft) - (geom.bottomRight - geom.bottomLeft)) < 0.001, "cup walls are not vertical");
   const y350 = geom.volumeToY(350);
   const y300 = geom.volumeToY(300);
   const y400 = geom.volumeToY(400);
@@ -122,7 +144,15 @@ function testDraw() {
   assert.ok(Math.abs(pourMid - (pourGeom.volumeToY(300) + pourGeom.volumeToY(500)) / 2) < 0.001, "level 2 mid tick");
   const level2 = fs.readFileSync(path.join(root, "js/level2.js"), "utf8");
   assert.strictEqual(level2.indexOf("innerRight + 18"), -1, "level 2 scale is outside the cup");
+  assert.strictEqual(level2.indexOf("scaleGutter"), -1, "level 2 water is shortened for the scale");
   assert.ok(level2.indexOf("setOrigin(1, 0.5)") !== -1, "level 2 labels are not inside the wall");
+  const level3 = fs.readFileSync(path.join(root, "js/level3.js"), "utf8");
+  assert.strictEqual(level3.indexOf("trapezoid: true"), -1, "level 3 cup is tapered");
+  assert.ok(level3.indexOf("points.length > 1") !== -1, "drawn water line disappears");
+  const cupdraw = fs.readFileSync(path.join(root, "js/cupdraw.js"), "utf8");
+  assert.strictEqual(cupdraw.indexOf("trapezoid: true"), -1, "judgement cups are tapered");
+  const battle = fs.readFileSync(path.join(root, "js/battle.js"), "utf8");
+  assert.ok(battle.indexOf("}, 1300);") !== -1, "attack pose returns too quickly");
   const good = [];
   const left = geom.wallX(y350, "left");
   const right = geom.wallX(y350, "right");
@@ -143,8 +173,9 @@ function testDraw() {
     assert.strictEqual(item.unit === "L" || item.unit === "mL", true, item.prompt);
     if (item.unit === "mL") assert.ok(item.prompt.indexOf("mL") !== -1);
     if (item.unit === "L") assert.ok(item.prompt.indexOf(" L") !== -1);
-    const spec = Object.assign({ trapezoid: true }, item);
+    const spec = Object.assign({ trapezoid: false }, item);
     const g = CapVol.cupMetrics(box, spec);
+    assert.ok(Math.abs((g.topRight - g.topLeft) - (g.bottomRight - g.bottomLeft)) < 0.001, "tapered cup");
     assert.ok(g.ticks.indexOf(item.min) !== -1);
     assert.ok(g.ticks.indexOf(item.max) !== -1);
     item.options.forEach(function (opt) {

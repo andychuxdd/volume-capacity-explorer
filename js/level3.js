@@ -65,7 +65,7 @@
       max: c.max,
       step: c.step,
       unit: c.unit,
-      trapezoid: true,
+      trapezoid: false,
     });
     document.getElementById("scale-readout").textContent =
       "杯內刻度由 " + CapVol.formatNum(c.min) + " " + c.unit +
@@ -82,7 +82,7 @@
       fontSize: cssH < 260 ? 15 : 20,
       splash: Date.now() < splashUntil,
       splashImage: splashImg,
-      livePoints: drawing ? points : null,
+      livePoints: points.length > 1 ? points : null,
     };
     if (drawSolved) state.water = c.target;
     else if (result && result.code === "level") {
@@ -247,6 +247,26 @@
 
   function endStroke() {
     drawing = false;
+    if (!drawSolved && points.length > 1 && geom) {
+      var minX = Infinity;
+      var maxX = -Infinity;
+      var sumY = 0;
+      points.forEach(function (p) {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        sumY += p.y;
+      });
+      var meanY = sumY / points.length;
+      var left = geom.wallX(meanY, "left");
+      var right = geom.wallX(meanY, "right");
+      if (minX <= left + geom.tol && maxX >= right - geom.tol) {
+        points = [];
+        var steps = 28;
+        for (var i = 0; i <= steps; i += 1) {
+          points.push({ x: left + (right - left) * (i / steps), y: meanY });
+        }
+      }
+    }
     render();
   }
 

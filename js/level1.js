@@ -2,7 +2,9 @@
   "use strict";
 
   var TILE = 64;
-  var DOOR = 64;
+  var DOOR_W = 64;
+  var DOOR_H = 80;
+  var POSE_MS = 1500;
   var stages = Content.level1.stages;
   var stageIndex = 0;
   var maze = null;
@@ -27,6 +29,13 @@
 
   function stage() { return stages[stageIndex]; }
 
+  function placeDoor(gate, cx, cy) {
+    gate.setOrigin(0.5, 1);
+    gate.setDisplaySize(DOOR_W, DOOR_H);
+    gate.setPosition(cx, cy + TILE / 2);
+    gate.setDepth(4);
+  }
+
   function updateStars() {
     document.getElementById("star-count").textContent = String(sessionStars);
   }
@@ -40,8 +49,6 @@
     });
     host.innerHTML = html;
   }
-
-  var POSE_MS = 720;
 
   function hideSheet() {
     sheet.hidden = true;
@@ -313,8 +320,7 @@
           }
           if (ch >= "0" && ch <= "9") {
             var gate = this.add.image(cx, cy, openGates[ch] ? "gate-open" : "gate");
-            gate.setDisplaySize(DOOR, DOOR);
-            gate.setDepth(4);
+            placeDoor(gate, cx, cy);
             this.gateSprites[ch] = gate;
           } else if (ch === "o") {
             var drop = this.add.image(cx, cy, "droplet").setDisplaySize(40, 40);
@@ -345,13 +351,14 @@
       var sprite = this.gateSprites[String(id)];
       if (!sprite) return;
       sprite.setTexture("gate-open");
-      sprite.setDisplaySize(DOOR, DOOR);
+      sprite.setDisplaySize(DOOR_W, DOOR_H);
       this.tweens.add({
         targets: sprite,
-        scaleX: sprite.scaleX * 1.16,
-        scaleY: sprite.scaleY * 1.16,
-        duration: 220,
+        scaleX: sprite.scaleX * 1.08,
+        scaleY: sprite.scaleY * 1.08,
+        duration: 420,
         yoyo: true,
+        hold: 280,
       });
     }
   }

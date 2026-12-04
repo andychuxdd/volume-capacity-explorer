@@ -39,7 +39,7 @@
     node.classList.remove("shake", "shake-hard");
     void node.offsetWidth;
     node.classList.add(hard ? "shake-hard" : "shake");
-    setTimeout(function () { node.classList.remove("shake", "shake-hard"); }, hard ? 560 : 420);
+    setTimeout(function () { node.classList.remove("shake", "shake-hard"); }, hard ? 1400 : 1200);
   }
 
   function flashScene() {
@@ -48,7 +48,7 @@
     var veil = document.createElement("div");
     veil.className = "battle-flash";
     node.appendChild(veil);
-    setTimeout(function () { veil.remove(); }, 280);
+    setTimeout(function () { veil.remove(); }, 900);
   }
 
   function spawnText(targetId, text, kind) {
@@ -63,7 +63,7 @@
     label.style.left = (rect.left - host.left + rect.width * 0.42) + "px";
     label.style.top = (rect.top - host.top + rect.height * 0.18) + "px";
     node.appendChild(label);
-    setTimeout(function () { label.remove(); }, 900);
+    setTimeout(function () { label.remove(); }, 1400);
   }
 
   function castSkill(name) {
@@ -73,7 +73,7 @@
     pop.className = "skill-pop";
     pop.textContent = name;
     node.appendChild(pop);
-    setTimeout(function () { pop.remove(); }, 720);
+    setTimeout(function () { pop.remove(); }, 1400);
   }
 
   function impact(targetId) {
@@ -87,7 +87,7 @@
     burst.style.left = (rect.left - host.left + rect.width * 0.5) + "px";
     burst.style.top = (rect.top - host.top + rect.height * 0.38) + "px";
     node.appendChild(burst);
-    setTimeout(function () { burst.remove(); }, 480);
+    setTimeout(function () { burst.remove(); }, 1200);
   }
 
   function flash(id, className) {
@@ -96,7 +96,7 @@
     node.classList.remove(className);
     void node.offsetWidth;
     node.classList.add(className);
-    setTimeout(function () { node.classList.remove(className); }, 650);
+    setTimeout(function () { node.classList.remove(className); }, 1300);
   }
 
   function shot(fromPlayer) {
@@ -106,7 +106,7 @@
     orb.classList.remove("to-boss", "to-player");
     void orb.offsetWidth;
     orb.classList.add(fromPlayer ? "to-boss" : "to-player");
-    setTimeout(function () { orb.hidden = true; }, 520);
+    setTimeout(function () { orb.hidden = true; }, 1100);
   }
 
   function say(text) {
@@ -149,7 +149,7 @@
       if (img.dataset.pose !== pose) return;
       img.dataset.pose = "idle";
       img.src = set.idle;
-    }, 720);
+    }, 1300);
   }
 
   function rest() {
