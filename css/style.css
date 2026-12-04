@@ -352,11 +352,7 @@ h1, h2, .blue {
 }
 
 .play.pour-layout > .panel:first-child {
-  min-height: 0;
-  max-height: 100%;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
+  overflow: visible;
 }
 
 .play.pour-layout .mascot-inline {
@@ -381,8 +377,11 @@ h1, h2, .blue {
 .play.pour-layout .action-row {
   flex: none;
   flex-wrap: wrap;
-  position: static;
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
   margin-top: 8px;
+  padding-bottom: 4px;
   background: var(--card);
 }
 
@@ -719,16 +718,18 @@ dialog::backdrop { background: rgba(22, 58, 69, 0.48); }
 }
 
 body.battle-page {
+  min-height: 100dvh;
   height: 100dvh;
   overflow: hidden;
 }
 
 body.battle-page .wrap {
   height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   padding-top: 8px;
-  padding-bottom: 8px;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
 }
 
 body.battle-page .topbar {
@@ -743,9 +744,10 @@ body.battle-page .topbar img { display: none; }
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-rows: minmax(210px, 1fr) minmax(240px, 1.05fr);
+  grid-template-rows: minmax(140px, 36vh) minmax(0, 1fr);
   gap: 8px;
   margin-top: 8px;
+  overflow: hidden;
 }
 
 .battle-scene {
@@ -1010,7 +1012,9 @@ body.battle-page .topbar img { display: none; }
 
 .battle-play {
   min-height: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1018,14 +1022,14 @@ body.battle-page .topbar img { display: none; }
 
 .battle-play .play,
 .battle-play .lv3 {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
+  flex: none;
+  min-height: min-content;
+  overflow: visible;
 }
 
 body.battle-page .play.pour-layout {
-  height: 100%;
-  overflow: hidden;
+  height: auto;
+  overflow: visible;
 }
 
 .battle-play .action-bar {
@@ -1037,14 +1041,15 @@ body.battle-page .play.pour-layout {
 
 body.battle-page .maze-host,
 body.battle-page .pour-host {
-  height: min(36vh, 360px);
-  min-height: 240px;
+  height: min(32vh, 280px);
+  min-height: 160px;
 }
 
 @media (min-width: 720px) {
-  body.battle-page .maze-host {
-    height: min(48vh, 520px);
-    min-height: 360px;
+  body.battle-page .maze-host,
+  body.battle-page .pour-host {
+    height: min(34vh, 300px);
+    min-height: 180px;
   }
 }
 
