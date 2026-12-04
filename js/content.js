@@ -10,12 +10,11 @@
   const level1 = {
     id: "level1",
     title: "第一關　單位轉換",
-    maxStars: 36,
+    maxStars: 48,
     stages: [
       {
         title: "實驗房 1　立方厘米與毫升",
         fact: "1 cm³（立方厘米）= 1 mL（毫升）。數值不變，只是單位名稱不同。",
-        mirror: false,
         questions: [
           {
             stem: "480 cm³ = ？",
@@ -37,7 +36,6 @@
       {
         title: "實驗房 2　升與立方厘米",
         fact: "1 L（升）= 1 000 cm³（立方厘米）。升化成立方厘米，要乘 1 000。",
-        mirror: true,
         questions: [
           {
             stem: "2 L = ？",
@@ -59,7 +57,6 @@
       {
         title: "實驗房 3　立方厘米與升",
         fact: "把 cm³ 化成 L，除以 1 000；把 L 化成 cm³，乘 1 000。",
-        mirror: false,
         questions: [
           {
             stem: "3 500 cm³ = ？",
@@ -81,7 +78,6 @@
       {
         title: "實驗房 4　立方米與升",
         fact: "1 m³（立方米）= 1 000 L（升）。立方米化成升，乘 1 000。",
-        mirror: true,
         questions: [
           {
             stem: "1 m³ = ？",
@@ -97,6 +93,32 @@
             stem: "2 500 L = ？",
             choices: [choice("0.25 m³", false), choice("2.5 m³", true), choice("25 m³", false), choice("250 m³", false)],
             explain: "升化成立方米，要除以 1 000。2 500 ÷ 1 000 = 2.5 m³。",
+          },
+        ],
+      },
+      {
+        title: "實驗房 5　混合換算",
+        fact: "這一間把 cm³、mL、L 和 m³ 放在一起換算。1 cm³ = 1 mL，1 L = 1 000 cm³ = 1 000 mL，1 m³ = 1 000 L。",
+        questions: [
+          {
+            stem: "960 cm³ = ？",
+            choices: [choice("96 mL", false), choice("960 mL", true), choice("9 600 mL", false), choice("9.6 mL", false)],
+            explain: "1 cm³ = 1 mL，所以 960 cm³ = 960 mL。",
+          },
+          {
+            stem: "8 L = ？",
+            choices: [choice("80 mL", false), choice("800 mL", false), choice("8 000 mL", true), choice("80 000 mL", false)],
+            explain: "1 L = 1 000 cm³ = 1 000 mL，所以 8 L = 8 × 1 000 = 8 000 mL。",
+          },
+          {
+            stem: "2 800 cm³ = ？",
+            choices: [choice("0.28 L", false), choice("2.8 L", true), choice("28 L", false), choice("280 L", false)],
+            explain: "2 800 ÷ 1 000 = 2.8，所以 2 800 cm³ = 2.8 L。",
+          },
+          {
+            stem: "0.4 m³ = ？",
+            choices: [choice("4 L", false), choice("40 L", false), choice("400 L", true), choice("4 000 L", false)],
+            explain: "1 m³ = 1 000 L，所以 0.4 m³ = 0.4 × 1 000 = 400 L。",
           },
         ],
       },

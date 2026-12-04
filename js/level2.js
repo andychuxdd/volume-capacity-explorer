@@ -264,21 +264,26 @@
       var q = current();
       var geom = CapVol.cupMetrics(BEAKER, q);
       var every = geom.ticks.length > 12 ? 2 : 1;
-      this.labels.add(this.add.text(geom.innerRight + 18, Math.max(8, geom.innerTop - 44), q.unit, {
+      var unitX = geom.wallX(geom.innerTop + 28, "right") - 12;
+      var unit = this.add.text(unitX, geom.innerTop + 28, q.unit, {
         fontFamily: "Noto Sans TC, sans-serif",
         fontSize: "22px",
         color: "#0A7F8A",
         fontStyle: "bold",
-      }));
+      });
+      unit.setOrigin(1, 0.5);
+      this.labels.add(unit);
       for (var i = 0; i < geom.ticks.length; i += 1) {
         if (i % every !== 0) continue;
         var y = geom.volumeToY(geom.ticks[i]);
-        this.labels.add(this.add.text(geom.innerRight + 18, y - 11, CapVol.formatNum(geom.ticks[i]), {
+        var label = this.add.text(geom.wallX(y, "right") - 28, y, CapVol.formatNum(geom.ticks[i]), {
           fontFamily: "Noto Sans TC, sans-serif",
           fontSize: "16px",
           color: "#163A45",
           fontStyle: "bold",
-        }));
+        });
+        label.setOrigin(1, 0.5);
+        this.labels.add(label);
       }
     }
 
@@ -355,28 +360,32 @@
       g.strokePath();
 
       var wy = geom.volumeToY(waterLevel);
+      var scaleGutter = 78;
+      var waterLeft = geom.innerLeft + 3;
+      var waterRight = geom.innerRight - scaleGutter;
       g.fillStyle(0x7fe0ef, 0.95);
-      g.fillRect(geom.innerLeft + 3, wy, geom.innerRight - geom.innerLeft - 6, geom.innerBottom - wy);
+      g.fillRect(waterLeft, wy, Math.max(8, waterRight - waterLeft), geom.innerBottom - wy);
       g.lineStyle(4, 0x0e9aa7, 1);
-      g.lineBetween(geom.innerLeft + 3, wy, geom.innerRight - 3, wy);
+      g.lineBetween(waterLeft, wy, waterRight, wy);
 
       g.lineStyle(2, 0x1565c0, 1);
       var every = geom.ticks.length > 12 ? 2 : 1;
       for (var i = 0; i < geom.ticks.length; i += 1) {
         var ty = geom.volumeToY(geom.ticks[i]);
-        var len = i % every === 0 ? 16 : 8;
-        g.lineBetween(geom.innerRight - len, ty, geom.innerRight - 2, ty);
+        var len = i % every === 0 ? 18 : 9;
+        var rx = geom.wallX(ty, "right");
+        g.lineBetween(rx - 6 - len, ty, rx - 6, ty);
       }
 
       if (Math.abs(waterLevel - q.start) > 0.001) {
         var sy = geom.volumeToY(q.start);
         g.lineStyle(2, 0x0a7f8a, 0.9);
-        g.lineBetween(geom.innerLeft + 3, sy, geom.innerRight - 3, sy);
+        g.lineBetween(waterLeft, sy, waterRight, sy);
       }
 
       if (aimed) {
         g.lineStyle(3, 0xff7a1a, 1);
-        g.lineBetween(geom.innerLeft + 3, aimY, geom.innerRight - 3, aimY);
+        g.lineBetween(waterLeft, aimY, waterRight, aimY);
       }
 
       if (this.pouring) {

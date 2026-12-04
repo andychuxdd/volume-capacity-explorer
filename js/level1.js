@@ -2,6 +2,7 @@
   "use strict";
 
   var TILE = 64;
+  var DOOR = 104;
   var stages = Content.level1.stages;
   var stageIndex = 0;
   var maze = null;
@@ -40,11 +41,21 @@
     host.innerHTML = html;
   }
 
+  var POSE_MS = 720;
+
   function hideSheet() {
     sheet.hidden = true;
     locked = false;
     sheetChoices.innerHTML = "";
     sheetActions.innerHTML = "";
+  }
+
+  function afterPopupClosed(done) {
+    sheet.hidden = true;
+    locked = true;
+    sheetChoices.innerHTML = "";
+    sheetActions.innerHTML = "";
+    window.setTimeout(done, 50);
   }
 
   function showSheet(opts) {
@@ -102,46 +113,50 @@
         Progress.record("level1", sessionStars, false);
       }
       openGates[String(id)] = true;
-      if (sceneApi) sceneApi.openGate(id);
       renderDots();
-      var blow = Battle.hitBoss();
       var last = stageIndex === stages.length - 1;
-      setTimeout(function () {
-        if (blow.bossDead && last) Progress.record("level1", sessionStars, true);
-        showSheet({
-          kicker: blow.bossDead ? "勝利" : "太棒了！正確！",
-          title: blow.bossDead ? "容量魔王退卻了！" : q.stem,
-          body: q.explain,
-          actions: blow.bossDead
-            ? (last
-              ? [
-                  { label: "回主頁", kind: "teal", onClick: function () { window.location.href = "index.html"; } },
-                  { label: "再玩一次", kind: "orange", onClick: function () { window.location.reload(); } },
-                ]
-              : [{ label: "下一間實驗房", kind: "teal", onClick: nextStage }])
-            : [{ label: "繼續開門", kind: "teal", onClick: hideSheet }],
-        });
-      }, 420);
+      afterPopupClosed(function () {
+        if (sceneApi) sceneApi.openGate(id);
+        var blow = Battle.hitBoss();
+        setTimeout(function () {
+          if (blow.bossDead && last) Progress.record("level1", sessionStars, true);
+          showSheet({
+            kicker: blow.bossDead ? "勝利" : "太棒了！正確！",
+            title: blow.bossDead ? "容量魔王退卻了！" : q.stem,
+            body: q.explain,
+            actions: blow.bossDead
+              ? (last
+                ? [
+                    { label: "回主頁", kind: "teal", onClick: function () { window.location.href = "index.html"; } },
+                    { label: "再玩一次", kind: "orange", onClick: function () { window.location.reload(); } },
+                  ]
+                : [{ label: "下一間實驗房", kind: "teal", onClick: nextStage }])
+              : [{ label: "繼續開門", kind: "teal", onClick: hideSheet }],
+          });
+        }, POSE_MS);
+      });
       return;
     }
-    var hurt = Battle.hitPlayer();
-    setTimeout(function () {
-      if (hurt.playerDead) {
+    afterPopupClosed(function () {
+      var hurt = Battle.hitPlayer();
+      setTimeout(function () {
+        if (hurt.playerDead) {
+          showSheet({
+            kicker: "體力用盡",
+            title: "再挑戰一次",
+            body: "你的體力降到 0。這一間實驗房會重新開始。",
+            actions: [{ label: "再試一次", kind: "orange", onClick: retryStage }],
+          });
+          return;
+        }
         showSheet({
-          kicker: "體力用盡",
-          title: "再挑戰一次",
-          body: "你的體力降到 0。這一間實驗房會重新開始。",
-          actions: [{ label: "再試一次", kind: "orange", onClick: retryStage }],
+          kicker: "再想一想！錯誤",
+          title: q.stem,
+          body: attempts[key] === 1 ? stage().fact : q.explain,
+          actions: [{ label: "再試一次", kind: "orange", onClick: function () { openQuestion(id); } }],
         });
-        return;
-      }
-      showSheet({
-        kicker: "再想一想！錯誤",
-        title: q.stem,
-        body: attempts[key] === 1 ? stage().fact : q.explain,
-        actions: [{ label: "再試一次", kind: "orange", onClick: function () { openQuestion(id); } }],
-      });
-    }, 420);
+      }, POSE_MS);
+    });
   }
 
   function retryStage() {
@@ -158,7 +173,7 @@
     showSheet({
       kicker: last ? "第一關完成" : "實驗房完成",
       title: "目前星星 " + sessionStars,
-      body: last ? "四種轉換都練習過了：cm³ 與 mL、L 與 cm³、cm³ 與 L、m³ 與 L。" : "這一間實驗房的閘門都打開了。",
+      body: last ? "五間實驗房都完成了。你已把 cm³、mL、L 和 m³ 放在一起換算。" : "這一間實驗房的閘門都打開了。",
       actions: last
         ? [
             { label: "回主頁", kind: "teal", onClick: function () { window.location.href = "index.html"; } },
@@ -251,7 +266,7 @@
   }
 
   function bootStage() {
-    maze = CapVol.buildMaze(stage().questions.length, stage().mirror);
+    maze = CapVol.buildMaze(stage().questions.length, stageIndex);
     cells = maze.grid.map(function (row) { return row.split(""); });
     px = maze.start.x;
     py = maze.start.y;
@@ -298,7 +313,8 @@
           }
           if (ch >= "0" && ch <= "9") {
             var gate = this.add.image(cx, cy, openGates[ch] ? "gate-open" : "gate");
-            gate.setDisplaySize(TILE - 6, TILE - 6);
+            gate.setDisplaySize(DOOR, DOOR);
+            gate.setDepth(4);
             this.gateSprites[ch] = gate;
           } else if (ch === "o") {
             var drop = this.add.image(cx, cy, "droplet").setDisplaySize(40, 40);
@@ -327,7 +343,16 @@
 
     openGate(id) {
       var sprite = this.gateSprites[String(id)];
-      if (sprite) sprite.setTexture("gate-open");
+      if (!sprite) return;
+      sprite.setTexture("gate-open");
+      sprite.setDisplaySize(DOOR, DOOR);
+      this.tweens.add({
+        targets: sprite,
+        scaleX: sprite.scaleX * 1.16,
+        scaleY: sprite.scaleY * 1.16,
+        duration: 220,
+        yoyo: true,
+      });
     }
   }
 

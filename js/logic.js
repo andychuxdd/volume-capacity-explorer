@@ -287,46 +287,91 @@
     };
   }
 
-  function buildMaze(questionCount, mirror) {
+  function traceSegments(segments) {
+    const path = [];
+    const seen = {};
+    segments.forEach(function (seg, si) {
+      let x = seg[0];
+      let y = seg[1];
+      const x1 = seg[2];
+      const y1 = seg[3];
+      const dx = Math.sign(x1 - x);
+      const dy = Math.sign(y1 - y);
+      if (si === 0) {
+        seen[x + "," + y] = true;
+        path.push({ x: x, y: y });
+      }
+      while (x !== x1 || y !== y1) {
+        x += dx;
+        y += dy;
+        const key = x + "," + y;
+        if (seen[key]) return;
+        seen[key] = true;
+        path.push({ x: x, y: y });
+      }
+    });
+    return path;
+  }
+
+  function mazePlan(layout) {
+    const id = ((Number(layout) || 0) % 5 + 5) % 5;
+    if (id === 0) {
+      return {
+        segments: [[1, 1, 9, 1], [9, 1, 9, 3], [9, 3, 1, 3], [1, 3, 1, 5], [1, 5, 9, 5], [9, 5, 9, 7], [9, 7, 1, 7]],
+        gates: [[2, 1], [9, 5], [3, 7]],
+      };
+    }
+    if (id === 1) {
+      return {
+        segments: [[9, 1, 9, 7], [9, 7, 6, 7], [6, 7, 6, 1], [6, 1, 3, 1], [3, 1, 3, 7], [3, 7, 1, 7], [1, 7, 1, 2]],
+        gates: [[9, 2], [6, 4], [1, 7]],
+      };
+    }
+    if (id === 2) {
+      return {
+        segments: [[1, 1, 9, 1], [9, 1, 9, 7], [9, 7, 1, 7], [1, 7, 1, 3], [1, 3, 7, 3], [7, 3, 7, 5], [7, 5, 3, 5]],
+        gates: [[5, 1], [9, 4], [4, 7]],
+      };
+    }
+    if (id === 3) {
+      return {
+        segments: [[1, 7, 9, 7], [9, 7, 9, 1], [9, 1, 1, 1]],
+        gates: [[2, 7], [9, 6], [7, 1]],
+      };
+    }
+    return {
+      segments: [[1, 1, 9, 1], [9, 1, 9, 7], [9, 7, 1, 7], [1, 7, 1, 4]],
+      gates: [[3, 1], [9, 3], [6, 7], [1, 5]],
+    };
+  }
+
+  function buildMaze(questionCount, layout) {
     const cols = 11;
     const rows = 9;
+    const plan = mazePlan(layout);
+    const path = traceSegments(plan.segments);
     const grid = [];
     for (let y = 0; y < rows; y += 1) {
       const row = [];
       for (let x = 0; x < cols; x += 1) row.push("#");
       grid.push(row);
     }
-    const path = [];
-    let dir = mirror ? -1 : 1;
-    for (let row = 1; row <= rows - 2; row += 2) {
-      const from = 1;
-      const to = cols - 2;
-      const xs = [];
-      if (dir === 1) {
-        for (let x = from; x <= to; x += 1) xs.push(x);
-      } else {
-        for (let x = to; x >= from; x -= 1) xs.push(x);
-      }
-      for (let i = 0; i < xs.length; i += 1) {
-        grid[row][xs[i]] = ".";
-        path.push({ x: xs[i], y: row });
-      }
-      if (row + 2 <= rows - 2) {
-        const cx = dir === 1 ? to : from;
-        grid[row + 1][cx] = ".";
-        path.push({ x: cx, y: row + 1 });
-      }
-      dir *= -1;
-    }
+    path.forEach(function (cell) {
+      grid[cell.y][cell.x] = ".";
+    });
 
     const gates = [];
-    for (let i = 0; i < questionCount; i += 1) {
-      let idx = Math.round(((i + 1) * path.length) / (questionCount + 1));
-      idx = Math.max(1, Math.min(path.length - 2, idx));
-      while (gates.some(function (g) { return g.idx === idx; }) && idx < path.length - 2) idx += 1;
-      const cell = path[idx];
-      grid[cell.y][cell.x] = String(i);
-      gates.push({ idx: idx, x: cell.x, y: cell.y, id: i });
+    const wanted = plan.gates.slice(0, questionCount);
+    for (let i = 0; i < wanted.length; i += 1) {
+      const gx = wanted[i][0];
+      const gy = wanted[i][1];
+      let idx = -1;
+      for (let p = 0; p < path.length; p += 1) {
+        if (path[p].x === gx && path[p].y === gy) idx = p;
+      }
+      if (idx <= 0 || idx >= path.length - 1) continue;
+      grid[gy][gx] = String(i);
+      gates.push({ idx: idx, x: gx, y: gy, id: i });
     }
 
     const start = path[0];
@@ -334,31 +379,12 @@
     grid[start.y][start.x] = "S";
     grid[end.y][end.x] = "X";
 
-    for (let i = 4; i < path.length - 2; i += 6) {
+    let drops = 0;
+    for (let i = 3; i < path.length - 2 && drops < 3; i += 7) {
       const cell = path[i];
-      if (grid[cell.y][cell.x] === ".") grid[cell.y][cell.x] = "o";
-    }
-
-    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-    for (let i = 2; i < path.length - 2; i += 5) {
-      const p = path[i];
-      for (let d = 0; d < dirs.length; d += 1) {
-        const x = p.x + dirs[d][0];
-        const y = p.y + dirs[d][1];
-        if (x <= 0 || y <= 0 || x >= cols - 1 || y >= rows - 1) continue;
-        if (grid[y][x] !== "#") continue;
-        let ok = true;
-        for (let ny = y - 1; ny <= y + 1 && ok; ny += 1) {
-          for (let nx = x - 1; nx <= x + 1; nx += 1) {
-            if (nx === p.x && ny === p.y) continue;
-            if (nx === x && ny === y) continue;
-            if (grid[ny][nx] !== "#") ok = false;
-          }
-        }
-        if (ok) {
-          grid[y][x] = "o";
-          break;
-        }
+      if (grid[cell.y][cell.x] === ".") {
+        grid[cell.y][cell.x] = "o";
+        drops += 1;
       }
     }
 

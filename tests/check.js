@@ -15,8 +15,22 @@ const CapVol = context.CapVol;
 const Content = context.Content;
 
 function testMazes() {
+  assert.strictEqual(Content.level1.stages.length, 5, "level 1 should have five rooms");
+  const totalQuestions = Content.level1.stages.reduce(function (sum, stage) {
+    return sum + stage.questions.length;
+  }, 0);
+  assert.strictEqual(Content.level1.maxStars, totalQuestions * 3, "stars are 3 per question");
+  const mixed = Content.level1.stages[4];
+  const mixedText = JSON.stringify(mixed);
+  ["cm³", "mL", "L", "m³"].forEach(function (unit) {
+    assert.ok(mixedText.indexOf(unit) !== -1, "mixed room missing " + unit);
+  });
+  assert.ok(mixed.title.indexOf("混合") !== -1);
+  const signatures = [];
+  const mirrors = [];
   Content.level1.stages.forEach(function (stage, index) {
-    const maze = CapVol.buildMaze(stage.questions.length, stage.mirror);
+    const maze = CapVol.buildMaze(stage.questions.length, index);
+    assert.strictEqual(maze.gates.length, stage.questions.length, "stage " + index + " gate count");
     assert.strictEqual(CapVol.canReachExit(maze, []), false, "stage " + index + " exit open too early");
     const ids = stage.questions.map(function (_, i) { return i; });
     assert.strictEqual(CapVol.canReachExit(maze, ids), true, "stage " + index + " not solvable");
@@ -28,7 +42,34 @@ function testMazes() {
     stage.questions.forEach(function (_, i) {
       assert.ok(joined.indexOf(String(i)) !== -1, "missing gate " + i);
     });
+    const xs = maze.gates.map(function (gate) { return gate.x; });
+    const ys = maze.gates.map(function (gate) { return gate.y; });
+    const minX = Math.min.apply(null, xs);
+    const maxX = Math.max.apply(null, xs);
+    const minY = Math.min.apply(null, ys);
+    const maxY = Math.max.apply(null, ys);
+    assert.ok(maxX - minX >= 3, "stage " + index + " doors share one column");
+    assert.ok(maxY - minY >= 3, "stage " + index + " doors share one row");
+    assert.ok(!(maxX <= 3 || minX >= 7), "stage " + index + " doors sit on one side");
+    const sig = maze.gates.map(function (gate) { return gate.x + "," + gate.y; }).sort().join("|");
+    signatures.push(sig);
+    mirrors.push(maze.gates.map(function (gate) { return (maze.cols - 1 - gate.x) + "," + gate.y; }).sort().join("|"));
   });
+  signatures.forEach(function (sig, index) {
+    signatures.forEach(function (other, otherIndex) {
+      if (index >= otherIndex) return;
+      assert.notStrictEqual(sig, other, "rooms " + index + " and " + otherIndex + " share door positions");
+      assert.notStrictEqual(sig, mirrors[otherIndex], "room " + index + " mirrors room " + otherIndex);
+    });
+  });
+  const level1 = fs.readFileSync(path.join(root, "js/level1.js"), "utf8");
+  assert.strictEqual(level1.indexOf("四種轉換都練習過了"), -1);
+  assert.ok(level1.indexOf("五間實驗房都完成了") !== -1);
+  assert.ok(level1.indexOf("DOOR") !== -1);
+  const answerAt = level1.indexOf("function handleAnswer");
+  const blowAt = level1.indexOf("Battle.hitBoss()", answerAt);
+  const closeAt = level1.indexOf("afterPopupClosed", answerAt);
+  assert.ok(closeAt !== -1 && closeAt < blowAt, "battle starts before the sheet closes");
 }
 
 function testPour() {
@@ -75,6 +116,13 @@ function testDraw() {
   const y300 = geom.volumeToY(300);
   const y400 = geom.volumeToY(400);
   assert.ok(Math.abs(y350 - (y300 + y400) / 2) < 0.001, "350 mL is halfway between 300 and 400");
+  const pourBox = { x: 500, y: 36, w: 250, h: 500 };
+  const pourGeom = CapVol.cupMetrics(pourBox, { min: 0, max: 800, step: 100, unit: "mL" });
+  const pourMid = pourGeom.volumeToY(400);
+  assert.ok(Math.abs(pourMid - (pourGeom.volumeToY(300) + pourGeom.volumeToY(500)) / 2) < 0.001, "level 2 mid tick");
+  const level2 = fs.readFileSync(path.join(root, "js/level2.js"), "utf8");
+  assert.strictEqual(level2.indexOf("innerRight + 18"), -1, "level 2 scale is outside the cup");
+  assert.ok(level2.indexOf("setOrigin(1, 0.5)") !== -1, "level 2 labels are not inside the wall");
   const good = [];
   const left = geom.wallX(y350, "left");
   const right = geom.wallX(y350, "right");

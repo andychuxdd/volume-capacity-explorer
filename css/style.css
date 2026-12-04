@@ -346,6 +346,25 @@ h1, h2, .blue {
   margin-top: 14px;
 }
 
+.play.pour-layout {
+  align-items: stretch;
+  min-height: 0;
+}
+
+.play.pour-layout > .panel:first-child {
+  min-height: 0;
+  overflow: auto;
+}
+
+.play.pour-layout .action-row {
+  flex-wrap: wrap;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--card);
+  padding-top: 10px;
+}
+
 .panel {
   background: var(--card);
   border-radius: var(--radius);
@@ -966,10 +985,11 @@ body.battle-page .topbar img { display: none; }
 
 .battle-play {
   min-height: 0;
-  overflow: hidden;
+  overflow: auto;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  -webkit-overflow-scrolling: touch;
 }
 
 .battle-play .play,
@@ -988,8 +1008,15 @@ body.battle-page .topbar img { display: none; }
 
 body.battle-page .maze-host,
 body.battle-page .pour-host {
-  height: min(30vh, 280px);
-  min-height: 160px;
+  height: min(36vh, 360px);
+  min-height: 240px;
+}
+
+@media (min-width: 720px) {
+  body.battle-page .maze-host {
+    height: min(48vh, 520px);
+    min-height: 360px;
+  }
 }
 
 body.battle-page .dpad-btn {
