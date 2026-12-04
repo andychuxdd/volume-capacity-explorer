@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#E8F6FC">
+  <title>容量體積探險</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#levels">跳到三大關卡</a>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <img src="assets/mascot/idle.png" alt="水滴實驗員">
+        <div>
+          <h1>容量體積探險</h1>
+          <p>小六數學・容量與體積</p>
+        </div>
+      </div>
+      <nav class="nav" aria-label="主要">
+        <button type="button" class="nav-btn is-active" data-open="home" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 L12 4 L20 11 V20 H14 V14 H10 V20 H4 Z" fill="none" stroke="#0E9AA7" stroke-width="2" stroke-linejoin="round"/></svg>
+          主頁
+        </button>
+        <button type="button" class="nav-btn" data-open="goals">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4 H12 V20 H7 Q5 20 5 17 Z M19 4 H12 V20 H17 Q19 20 19 17 Z" fill="none" stroke="#0E9AA7" stroke-width="2"/></svg>
+          學習目標
+        </button>
+        <button type="button" class="nav-btn" data-open="help">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="#0E9AA7" stroke-width="2"/><path d="M9.5 9.5 Q9.5 7 12 7 Q15 7 14.5 10 Q14 12 12 13 V14" fill="none" stroke="#0E9AA7" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.5" r="1" fill="#0E9AA7"/></svg>
+          遊戲說明
+        </button>
+      </nav>
+      <div class="explorer">
+        <span class="explorer-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2 C12 2 20 10 20 15 A8 8 0 1 1 4 15 C4 10 12 2 12 2 Z" fill="#0E9AA7"/></svg>
+        </span>
+        <div>
+          <strong id="rank-label">探險家 Lv.1</strong>
+          <div class="bar" aria-hidden="true"><span id="rank-bar"></span></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h2>歡迎來到容量體積探險！</h2>
+        <p class="lead">跟隨水滴實驗員，闖關解謎，掌握容量與體積的概念，在遊戲中提升數學力！</p>
+        <button type="button" class="btn orange" id="start">開始探險 →</button>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg width="320" height="200" viewBox="0 0 320 200">
+          <rect x="20" y="150" width="280" height="12" rx="6" fill="#B8E8D4"/>
+          <path d="M96 28 H116 V68 L146 150 H66 L96 68 Z" fill="none" stroke="#1565C0" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M78 112 H134" stroke="#0E9AA7" stroke-width="8"/>
+          <path d="M190 40 H250 V150 H190 Z" fill="none" stroke="#1565C0" stroke-width="4"/>
+          <path d="M198 150 V92 H242 V150" fill="#8FD8F7"/>
+          <path d="M198 92 H242" stroke="#0E9AA7" stroke-width="3"/>
+          <rect x="230" y="48" width="70" height="90" rx="6" fill="#FFF" stroke="#9BBCCC" stroke-width="3"/>
+          <path d="M242 70 H286 M242 86 H286 M242 102 H270" stroke="#B8E8D4" stroke-width="3"/>
+        </svg>
+      </div>
+    </section>
+
+    <h2 class="section-title" id="levels">✦ 探索三大關卡 ✦</h2>
+    <p class="hero-status">
+      <span id="hero-status">進入關卡前，請先選擇主角。</span>
+      <a class="hero-switch" id="change-hero" href="select.html">選擇主角</a>
+    </p>
+    <div class="level-grid">
+      <article class="level-card tone-teal">
+        <div class="card-head">
+          <span class="num">1</span>
+          <h3>單位轉換</h3>
+        </div>
+        <p class="desc">認識 L 和 mL 的關係，熟練進行單位轉換。</p>
+        <div class="teaser" aria-hidden="true">
+          <svg width="220" height="140" viewBox="0 0 220 140">
+            <g fill="#0E9AA7">
+              <rect x="16" y="18" width="108" height="10"/>
+              <rect x="16" y="18" width="10" height="96"/>
+              <rect x="16" y="104" width="108" height="10"/>
+              <rect x="114" y="18" width="10" height="96"/>
+              <rect x="46" y="18" width="10" height="52"/>
+              <rect x="46" y="70" width="48" height="10"/>
+              <rect x="84" y="46" width="10" height="58"/>
+            </g>
+            <circle cx="100" cy="36" r="6" fill="#FF7A1A"/>
+            <path d="M148 28 H198 V124 H148 Z" fill="none" stroke="#1565C0" stroke-width="4"/>
+            <path d="M154 124 V78 H192 V124" fill="#8FD8F7"/>
+            <path d="M154 78 H192" stroke="#0E9AA7" stroke-width="3"/>
+          </svg>
+        </div>
+        <a class="btn ghost wide" href="level1.html">進入關卡 →</a>
+        <p class="stars-mini" id="stars-level1">已得星星 0 / 36</p>
+      </article>
+      <article class="level-card tone-orange">
+        <div class="card-head">
+          <span class="num" style="background:#FF7A1A;color:#163A45">2</span>
+          <h3>文字題解題</h3>
+        </div>
+        <p class="desc">運用容量知識解決文字題，提升分析與計算能力。</p>
+        <div class="teaser" aria-hidden="true">
+          <svg width="230" height="140" viewBox="0 0 230 140">
+            <rect x="18" y="78" width="70" height="22" rx="6" fill="#0E9AA7"/>
+            <circle cx="32" cy="108" r="12" fill="#163A45"/>
+            <circle cx="74" cy="108" r="12" fill="#163A45"/>
+            <path d="M70 84 L120 70" stroke="#FF7A1A" stroke-width="14" stroke-linecap="round"/>
+            <path d="M118 68 C150 60 160 40 170 78" fill="none" stroke="#7FE0EF" stroke-width="8" stroke-linecap="round"/>
+            <path d="M168 28 H214 V124 H168 Z" fill="none" stroke="#1565C0" stroke-width="4"/>
+            <path d="M174 124 V86 H208 V124" fill="#8FD8F7"/>
+            <path d="M174 86 H208" stroke="#0E9AA7" stroke-width="3"/>
+          </svg>
+        </div>
+        <a class="btn ghost wide" href="level2.html">進入關卡 →</a>
+        <p class="stars-mini" id="stars-level2">已得星星 0 / 30</p>
+      </article>
+      <article class="level-card tone-blue">
+        <div class="card-head">
+          <span class="num" style="background:#1565C0">3</span>
+          <h3>畫圖與判斷</h3>
+        </div>
+        <p class="desc">透過畫圖理解容量與體積，並作出正確判斷。</p>
+        <div class="teaser" aria-hidden="true">
+          <svg width="180" height="150" viewBox="0 0 180 150">
+            <path d="M36 28 L48 36 V128 H132 V36 L144 28" fill="none" stroke="#1565C0" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M52 128 V78 H128 V128" fill="#8FD8F7"/>
+            <path d="M52 78 H128" stroke="#0E9AA7" stroke-width="3"/>
+            <path d="M132 110 H146 M132 92 H146 M132 74 H146 M132 56 H146" stroke="#163A45" stroke-width="2"/>
+            <text x="150" y="114" font-size="11" fill="#163A45" font-family="Noto Sans TC, sans-serif">100</text>
+            <text x="150" y="60" font-size="11" fill="#163A45" font-family="Noto Sans TC, sans-serif">400</text>
+          </svg>
+        </div>
+        <a class="btn ghost wide" href="level3.html">進入關卡 →</a>
+        <p class="stars-mini" id="stars-level3">已得星星 0 / 48</p>
+      </article>
+    </div>
+    <p class="footer-note">香港小學六年級 · 容量與體積 · 實驗室冒險</p>
+  </div>
+
+  <dialog id="goals">
+    <div class="dialog-body">
+      <h2>學習目標</h2>
+      <p>這一課學懂容量和體積的單位，以及怎樣看水位。</p>
+      <ul>
+        <li class="formula">1 cm³ = 1 mL</li>
+        <li class="formula">1 L = 1000 mL = 1000 cm³</li>
+        <li class="formula">1 m³ = 1000 L</li>
+        <li>能把 cm³、mL、L、m³ 互相轉換。</li>
+        <li>分清「升高了／下降了」是變化的數量，「升高至／下降至」是變化後的水位。</li>
+        <li>在容器的側視圖畫出水面：一條水平線，由杯壁內緣畫到另一邊內緣。水由杯底填到這條線。</li>
+      </ul>
+      <button type="button" class="btn teal" data-close>返回主頁</button>
+    </div>
+  </dialog>
+
+  <dialog id="help">
+    <div class="dialog-body">
+      <h2>遊戲說明</h2>
+      <p>進入關卡前須先選擇男探險家（校服）或女探險家（校服）。選擇只保留在這一次瀏覽，可在主頁的關卡列表更換。</p>
+      <ol>
+        <li><strong>單位轉換：</strong>用手指滑動，或按方向鍵走過迷宮。碰到橙色閘門，選出正確單位，閘門才會打開。</li>
+        <li><strong>文字題解題：</strong>讀句子，分清「了」和「至」。上下拖動對準刻度，向後拉水砲再放手，或按「倒入這個水位」。</li>
+        <li><strong>畫圖與判斷：</strong>用手指在杯內畫一條水平水位線，必須從杯緣畫到對面杯緣。然後選出正確的圖，按「確認選擇」。</li>
+      </ol>
+      <p>答對可以獲得星星。第一次答對得 3 顆，再試一次得 2 顆，其後得 1 顆。紀錄只存在這部裝置。</p>
+      <div class="action-row">
+        <button type="button" class="btn teal" data-close>返回主頁</button>
+        <button type="button" class="btn ghost" id="reset">清除這部平板上的星星紀錄</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="js/hero.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/progress.js"></script>
+  <script src="js/sfx.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

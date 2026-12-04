@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#E8F6FC">
+  <title>第三關　畫圖與判斷｜容量體積探險</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/hero.js"></script>
+  <script>Hero.require();</script>
+</head>
+<body class="battle-page">
+  <div class="wrap">
+    <header class="topbar">
+      <a class="icon-btn" href="index.html" aria-label="主頁">主頁</a>
+      <div class="topbar-title">
+        <strong>第三關　畫圖與判斷</strong>
+        <span>挑戰任務 <b id="task-progress">1/6</b></span>
+      </div>
+      <div class="topbar-pills">
+        <span class="pill star">星星 <b id="star-count">0</b></span>
+        <button type="button" class="icon-btn" data-sound-toggle aria-pressed="false"><span data-sound-label>音效開</span></button>
+      </div>
+    </header>
+    <div class="battle-layout">
+      <section class="battle-scene" aria-label="戰鬥場面">
+        <div class="hp-row">
+          <div class="hp-card">
+            <span>水滴實驗員</span>
+            <div class="hp-track"><div id="player-hp-fill" class="hp-fill player"></div></div>
+            <b id="player-hp-text">6/6</b>
+          </div>
+          <p id="battle-banner" class="battle-banner">畫對水位線便攻擊魔王</p>
+          <div class="hp-card boss">
+            <span id="boss-name">刻度魔王</span>
+            <div class="hp-track"><div id="boss-hp-fill" class="hp-fill boss"></div></div>
+            <b id="boss-hp-text">6/6</b>
+          </div>
+        </div>
+        <div class="arena-floor" aria-hidden="true"></div>
+        <img id="battle-player" class="fighter player" alt="">
+        <img id="battle-boss" class="fighter boss" alt="" src="assets/battle/boss-level3-idle.png">
+        <div id="battle-shot" class="battle-shot" hidden></div>
+      </section>
+      <div class="battle-play">
+        <div class="lv3" id="play-area">
+          <section class="panel">
+            <div class="lv3-head">
+              <h2>畫出水位線</h2>
+              <p id="draw-prompt"></p>
+            </div>
+            <div class="draw-row">
+              <img id="mascot" src="assets/mascot/point.png" alt="水滴實驗員指向杯的內緣">
+              <canvas id="draw-canvas" aria-label="在量杯側視圖內畫出水位線"></canvas>
+            </div>
+            <p class="cup-caption">記得由杯的內緣畫到另一邊內緣</p>
+            <p id="scale-readout" class="sr-only"></p>
+            <div id="draw-feedback"></div>
+          </section>
+          <section class="panel">
+            <h2>判斷題</h2>
+            <p id="judge-lead" style="font-weight:700"></p>
+            <div class="options" id="options"></div>
+            <div id="judge-feedback"></div>
+          </section>
+        </div>
+        <div class="action-bar">
+          <button type="button" class="btn teal" id="submit">提交答案</button>
+          <button type="button" class="btn orange" id="clear">清除重畫</button>
+          <button type="button" class="btn ghost" id="next" hidden>下一題</button>
+          <a class="btn ghost" href="index.html">回到地圖</a>
+        </div>
+        <section class="panel done-card" id="done" hidden>
+          <img src="assets/mascot/cheer.png" alt="">
+          <h2>刻度魔王退卻了！</h2>
+          <p id="done-text"></p>
+          <div class="action-row" style="justify-content:center;margin-top:12px">
+            <a class="btn teal" href="index.html">回主頁</a>
+            <button type="button" class="btn orange" id="again">再玩一次</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <script src="js/logic.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/progress.js"></script>
+  <script src="js/sfx.js"></script>
+  <script src="js/battle.js"></script>
+  <script src="js/cupdraw.js"></script>
+  <script src="js/level3.js"></script>
+</body>
+</html>

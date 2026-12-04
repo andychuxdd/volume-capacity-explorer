@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#E8F6FC">
+  <title>第二關　文字題解題｜容量體積探險</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/hero.js"></script>
+  <script>Hero.require();</script>
+</head>
+<body class="battle-page">
+  <div class="wrap">
+    <header class="topbar">
+      <a class="icon-btn" href="index.html">主頁</a>
+      <div class="topbar-title">
+        <strong>第二關　文字題解題</strong>
+        <span id="q-index">題目 1</span>
+      </div>
+      <div class="topbar-pills">
+        <span class="pill star">星星 <b id="star-count">0</b></span>
+        <button type="button" class="icon-btn" data-sound-toggle aria-pressed="false"><span data-sound-label>音效開</span></button>
+      </div>
+    </header>
+    <div class="battle-layout">
+      <section class="battle-scene" aria-label="戰鬥場面">
+        <div class="hp-row">
+          <div class="hp-card">
+            <span>水滴實驗員</span>
+            <div class="hp-track"><div id="player-hp-fill" class="hp-fill player"></div></div>
+            <b id="player-hp-text">8/8</b>
+          </div>
+          <p id="battle-banner" class="battle-banner">答對便攻擊魔王</p>
+          <div class="hp-card boss">
+            <span id="boss-name">水位魔王</span>
+            <div class="hp-track"><div id="boss-hp-fill" class="hp-fill boss"></div></div>
+            <b id="boss-hp-text">10/10</b>
+          </div>
+        </div>
+        <div class="arena-floor" aria-hidden="true"></div>
+        <img id="battle-player" class="fighter player" alt="">
+        <img id="battle-boss" class="fighter boss" alt="" src="assets/battle/boss-level2-idle.png">
+        <div id="battle-shot" class="battle-shot" hidden></div>
+      </section>
+      <div class="battle-play">
+    <div class="play pour-layout">
+      <section class="panel">
+        <img id="mascot" class="mascot-inline" src="assets/mascot/point.png" alt="">
+        <p class="prompt" id="prompt"></p>
+        <p class="aim-readout" id="aim-readout">拖動刻度來瞄準</p>
+        <details class="rules" id="hint">
+          <summary>查看提示</summary>
+          <p>「升高了」或「下降了」是變化的數量：新水位 = 原來的水位 + 或 − 那個數。</p>
+          <p>「升高至」或「下降至」是變化後的刻度：新水位就是句子裡那個數。</p>
+        </details>
+        <div id="feedback"></div>
+        <div class="action-row" style="margin-top:12px">
+          <button type="button" class="btn orange" id="pour-btn" disabled>倒入這個水位</button>
+          <button type="button" class="btn ghost" id="retry-btn" hidden>再試一次</button>
+          <button type="button" class="btn teal" id="next-btn" hidden>下一題</button>
+        </div>
+      </section>
+      <section class="panel">
+        <div id="pour-host" class="pour-host"></div>
+        <p class="help-line">上下拖動對準刻度。在水砲上向後拉再放手就會倒水，也可以按橙色按鈕。</p>
+      </section>
+    </div>
+      </div>
+    </div>
+  </div>
+  <script src="vendor/phaser.min.js"></script>
+  <script src="js/logic.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/progress.js"></script>
+  <script src="js/sfx.js"></script>
+  <script src="js/battle.js"></script>
+  <script src="js/level2.js"></script>
+</body>
+</html>

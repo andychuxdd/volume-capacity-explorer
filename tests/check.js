@@ -1,0 +1,174 @@
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const assert = require("assert");
+
+const root = path.join(__dirname, "..");
+const context = { console: console, globalThis: null };
+context.globalThis = context;
+vm.createContext(context);
+vm.runInContext(fs.readFileSync(path.join(root, "js/logic.js"), "utf8"), context);
+vm.runInContext(fs.readFileSync(path.join(root, "js/content.js"), "utf8"), context);
+const CapVol = context.CapVol;
+const Content = context.Content;
+
+function testMazes() {
+  Content.level1.stages.forEach(function (stage, index) {
+    const maze = CapVol.buildMaze(stage.questions.length, stage.mirror);
+    assert.strictEqual(CapVol.canReachExit(maze, []), false, "stage " + index + " exit open too early");
+    const ids = stage.questions.map(function (_, i) { return i; });
+    assert.strictEqual(CapVol.canReachExit(maze, ids), true, "stage " + index + " not solvable");
+    ids.forEach(function (id) {
+      const partial = ids.filter(function (n) { return n < id; });
+      assert.strictEqual(CapVol.canReachExit(maze, partial), false, "stage " + index + " skipped gate " + id);
+    });
+    const joined = maze.grid.join("");
+    stage.questions.forEach(function (_, i) {
+      assert.ok(joined.indexOf(String(i)) !== -1, "missing gate " + i);
+    });
+  });
+}
+
+function testPour() {
+  assert.strictEqual(Content.level2.questions.length, 10);
+  Content.level2.questions.forEach(function (q, index) {
+    assert.notStrictEqual(q.answer, q.trap, "trap equals answer " + index);
+    assert.notStrictEqual(q.answer, q.start, "answer equals start " + index);
+    assert.ok(q.answer >= q.min && q.answer <= q.max, "answer off scale " + index);
+    assert.ok(q.trap >= q.min && q.trap <= q.max, "trap off scale " + index);
+    assert.ok(q.start >= q.min && q.start <= q.max, "start off scale " + index);
+    const step = q.step;
+    [q.answer, q.trap, q.start].forEach(function (value) {
+      const snapped = CapVol.snapVolume(value, q.min, q.max, step);
+      assert.strictEqual(snapped, Math.round(value * 1000) / 1000, "not on tick " + index + " " + value);
+    });
+    if (q.dir === "up" && q.op === "to") assert.ok(q.delta > q.start);
+    if (q.dir === "down" && q.op === "to") assert.ok(q.delta < q.start);
+    assert.strictEqual(CapVol.classifyPour(q, q.answer), "correct");
+    assert.strictEqual(CapVol.classifyPour(q, q.trap), "trap");
+    const prompt = CapVol.pourPrompt(q);
+    const text = prompt.before + prompt.keyword + prompt.after;
+    assert.ok(text.indexOf("ml") === -1 && text.indexOf("ML") === -1, text);
+    assert.ok(prompt.keyword === "升高了" || prompt.keyword === "升高至" || prompt.keyword === "下降了" || prompt.keyword === "下降至");
+    const kinds = { by: 0, to: 0 };
+    kinds[q.op] += 1;
+  });
+  const ops = Content.level2.questions.map(function (q) { return q.dir + q.op; });
+  ["upby", "upto", "downby", "downto"].forEach(function (key) {
+    assert.ok(ops.indexOf(key) !== -1, "missing pattern " + key);
+  });
+}
+
+function testDraw() {
+  const challenge = Object.assign({ trapezoid: true }, Content.level3.challenges[0]);
+  assert.strictEqual(challenge.target, 350);
+  assert.strictEqual(challenge.unit, "mL");
+  assert.ok(challenge.prompt.indexOf("350 mL") !== -1);
+  assert.ok(challenge.prompt.indexOf(" L") === -1);
+  const box = { x: 40, y: 20, w: 280, h: 420 };
+  const geom = CapVol.cupMetrics(box, challenge);
+  assert.strictEqual(geom.unit, "mL");
+  assert.strictEqual(geom.trapezoid, true);
+  const y350 = geom.volumeToY(350);
+  const y300 = geom.volumeToY(300);
+  const y400 = geom.volumeToY(400);
+  assert.ok(Math.abs(y350 - (y300 + y400) / 2) < 0.001, "350 mL is halfway between 300 and 400");
+  const good = [];
+  const left = geom.wallX(y350, "left");
+  const right = geom.wallX(y350, "right");
+  for (let x = left; x <= right; x += 3) good.push({ x: x, y: y350 });
+  const ok = CapVol.evaluateWaterLine(geom, good, 350);
+  assert.strictEqual(ok.code, "ok", JSON.stringify(ok));
+  const mid = (left + right) / 2;
+  const floating = [];
+  for (let x = mid - 30; x <= mid + 30; x += 3) floating.push({ x: x, y: y350 });
+  const bad = CapVol.evaluateWaterLine(geom, floating, 350);
+  assert.strictEqual(bad.code, "floating");
+  const lowY = geom.volumeToY(200);
+  const low = [];
+  for (let x = geom.wallX(lowY, "left"); x <= geom.wallX(lowY, "right"); x += 3) low.push({ x: x, y: lowY });
+  const level = CapVol.evaluateWaterLine(geom, low, 350);
+  assert.strictEqual(level.code, "level");
+  Content.level3.challenges.forEach(function (item) {
+    assert.strictEqual(item.unit === "L" || item.unit === "mL", true, item.prompt);
+    if (item.unit === "mL") assert.ok(item.prompt.indexOf("mL") !== -1);
+    if (item.unit === "L") assert.ok(item.prompt.indexOf(" L") !== -1);
+    const spec = Object.assign({ trapezoid: true }, item);
+    const g = CapVol.cupMetrics(box, spec);
+    assert.ok(g.ticks.indexOf(item.min) !== -1);
+    assert.ok(g.ticks.indexOf(item.max) !== -1);
+    item.options.forEach(function (opt) {
+      assert.notStrictEqual(opt.kind, "outside");
+    });
+    const correct = item.options.filter(function (opt) { return opt.kind === "correct"; });
+    assert.strictEqual(correct.length, 1);
+  });
+}
+
+function testUnitsInSource() {
+  const files = ["index.html", "level1.html", "level2.html", "level3.html", "js/content.js", "js/logic.js", "js/level3.js"];
+  files.forEach(function (file) {
+    const text = fs.readFileSync(path.join(root, file), "utf8");
+    assert.ok(!/\bml\b/.test(text), file + " contains ml");
+    assert.ok(!/\bML\b/.test(text), file + " contains ML");
+    assert.ok(text.indexOf("容積") === -1, file + " contains 容積");
+  });
+}
+
+function testHeroGate() {
+  ["level1.html", "level2.html", "level3.html"].forEach(function (file) {
+    const text = fs.readFileSync(path.join(root, file), "utf8");
+    assert.ok(text.indexOf("Hero.require()") !== -1, file + " does not gate the hero");
+    assert.strictEqual(text.indexOf('src="assets/battle/player.png"'), -1, file + " hardcodes the boy");
+  });
+  ["js/level1.js", "js/level2.js", "js/level3.js"].forEach(function (file) {
+    const text = fs.readFileSync(path.join(root, file), "utf8");
+    assert.ok(text.indexOf("Hero.src()") !== -1, file + " does not use the chosen hero");
+    assert.strictEqual(text.indexOf("assets/battle/player.png"), -1, file + " hardcodes the boy");
+  });
+  const select = fs.readFileSync(path.join(root, "select.html"), "utf8");
+  assert.ok(select.indexOf("容量體積探險") !== -1);
+  assert.ok(select.indexOf("校服主角") !== -1);
+  assert.ok(select.indexOf("男探險家（校服）") !== -1);
+  assert.ok(select.indexOf("女探險家（校服）") !== -1);
+  assert.ok(select.indexOf("player-boy-idle.png") !== -1);
+  assert.ok(select.indexOf("player-girl-idle.png") !== -1);
+  const hero = fs.readFileSync(path.join(root, "js/hero.js"), "utf8");
+  assert.ok(hero.indexOf("sessionStorage") !== -1);
+  assert.ok(hero.indexOf("player-boy") !== -1);
+  assert.ok(hero.indexOf("player-girl") !== -1);
+  const battle = fs.readFileSync(path.join(root, "js/battle.js"), "utf8");
+  assert.ok(battle.indexOf('"attack"') !== -1);
+  assert.ok(battle.indexOf('"hit"') !== -1);
+  ["player.png", "player-girl.png", "boss-level1.png", "boss-level2.png", "boss-level3.png"].forEach(function (file) {
+    assert.strictEqual(fs.existsSync(path.join(root, "assets/battle", file)), false, file + " is an old still");
+  });
+  ["boy", "girl"].forEach(function (who) {
+    ["idle", "attack", "hit"].forEach(function (pose) {
+      assertRgba1024(path.join(root, "assets/battle/player-" + who + "-" + pose + ".png"));
+    });
+  });
+  [1, 2, 3].forEach(function (level) {
+    ["idle", "attack", "hit"].forEach(function (pose) {
+      assertRgba1024(path.join(root, "assets/battle/boss-level" + level + "-" + pose + ".png"));
+    });
+  });
+}
+
+function assertRgba1024(file) {
+  const buf = fs.readFileSync(file);
+  assert.strictEqual(buf.toString("ascii", 12, 16), "IHDR", file);
+  assert.strictEqual(buf.readUInt32BE(16), 1024, file);
+  assert.strictEqual(buf.readUInt32BE(20), 1024, file);
+  assert.strictEqual(buf[24], 8, file);
+  assert.strictEqual(buf[25], 6, file);
+}
+
+testMazes();
+testPour();
+testDraw();
+testUnitsInSource();
+testHeroGate();
+console.log("logic checks passed");

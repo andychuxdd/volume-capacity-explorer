@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#E6EEF2">
+  <title>校服主角｜容量體積探險</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="pick-page">
+  <main class="pick">
+    <h1 class="pick-title"><span>容量體積探險</span><span>校服主角</span></h1>
+    <div class="pick-grid">
+      <button type="button" class="pick-card" data-hero="boy">
+        <span class="pick-photo"><img src="assets/battle/player-boy-idle.png" alt=""></span>
+        <span class="pick-name">男探險家（校服）</span>
+      </button>
+      <button type="button" class="pick-card" data-hero="girl">
+        <span class="pick-photo"><img src="assets/battle/player-girl-idle.png" alt=""></span>
+        <span class="pick-name">女探險家（校服）</span>
+      </button>
+    </div>
+  </main>
+  <script src="js/hero.js"></script>
+  <script>
+    (function () {
+      var allow = { "level1.html": true, "level2.html": true, "level3.html": true };
+      document.querySelectorAll("[data-hero]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          Hero.set(button.getAttribute("data-hero"));
+          var next = "";
+          try { next = new URLSearchParams(location.search).get("next") || ""; }
+          catch (err) { next = ""; }
+          location.href = allow[next] ? next : "index.html";
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
