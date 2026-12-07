@@ -938,7 +938,33 @@ body.battle-page .topbar img { display: none; }
 .duel-scene .fighter.right.lunge { transform: scaleX(-1) translateX(8%) scale(1.03); }
 .duel-scene .fighter.right.hurt { animation: battle-hurt-mirror 1.15s linear; }
 .hp-card.is-turn { outline: 3px solid var(--orange); outline-offset: 2px; }
-.duel-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.duel-boards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+.duel-board-label {
+  margin: 0 0 6px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 16px;
+}
+.duel-side {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.duel-side .choice {
+  min-height: 52px;
+  font-size: 16px;
+  line-height: 1.25;
+  padding: 8px;
+}
+.duel-side .choice:disabled { opacity: 0.5; }
+.duel-side .choice.is-picked { border-color: var(--orange); background: #fff6ea; }
+.duel-side .choice.is-right { border-color: #146b40; background: #e5f8ef; }
+.duel-side .choice.is-wrong { border-color: #8d2d22; background: #fdecea; }
 .duel-hero-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
 .pick-card.is-selected { outline: 4px solid var(--orange); }
 @keyframes battle-hurt-mirror {

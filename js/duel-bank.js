@@ -41,7 +41,42 @@
   }
 
   function deal(rng) {
-    return shuffle(questions, rng).slice(0, 10);
+    return shuffle(questions, rng).slice(0, 5);
+  }
+
+  function score(state, side, choiceIndex) {
+    if (state.closed || state.answered[side]) {
+      return { accepted: false, state: state };
+    }
+    var foe = side === 0 ? 1 : 0;
+    var next = {
+      answer: state.answer,
+      hp: state.hp.slice(),
+      answered: state.answered.slice(),
+      closed: false
+    };
+    next.answered[side] = true;
+    var correct = choiceIndex === state.answer;
+    if (correct) {
+      next.hp[foe] = Math.max(0, next.hp[foe] - 1);
+      next.closed = true;
+    } else {
+      next.hp[side] = Math.max(0, next.hp[side] - 1);
+      next.closed = next.hp[side] <= 0 || next.answered[foe];
+    }
+    return { accepted: true, correct: correct, foe: foe, finished: next.closed, state: next };
+  }
+
+  function winner(hp, played, total) {
+    if (hp[0] <= 0 && hp[1] <= 0) return "draw";
+    if (hp[0] <= 0) return 1;
+    if (hp[1] <= 0) return 0;
+    if (played >= total) {
+      if (hp[0] > hp[1]) return 0;
+      if (hp[1] > hp[0]) return 1;
+      return "draw";
+    }
+    return null;
   }
 
   function sprite(hero, pose) {
@@ -57,6 +92,8 @@
   root.DuelBank = {
     questions: questions,
     deal: deal,
+    score: score,
+    winner: winner,
     sprite: sprite,
     heroLabel: heroLabel
   };

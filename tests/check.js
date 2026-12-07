@@ -294,23 +294,57 @@ function testDuel() {
     return (seed - 1) / 2147483646;
   }
   const dealt = bank.deal(rng);
-  assert.strictEqual(dealt.length, 10);
+  assert.strictEqual(dealt.length, 5, "a match plays 5 shared questions");
   const seen = {};
-  dealt.forEach(function (item, index) {
+  dealt.forEach(function (item) {
     assert.ok(!seen[item.id], "repeat in match");
     seen[item.id] = true;
-    const player = index % 2;
-    assert.ok(player === 0 || player === 1);
+    assert.ok(item.choices.length >= 2, "both sides need options");
   });
-  assert.strictEqual(dealt.filter(function (_, index) { return index % 2 === 0; }).length, 5);
-  assert.strictEqual(dealt.filter(function (_, index) { return index % 2 === 1; }).length, 5);
+  const fresh = { answer: 1, hp: [5, 5], answered: [false, false], closed: false };
+  const firstCorrect = bank.score(fresh, 0, 1);
+  assert.strictEqual(firstCorrect.accepted, true);
+  assert.strictEqual(firstCorrect.correct, true);
+  assert.strictEqual(firstCorrect.finished, true);
+  assert.deepStrictEqual(firstCorrect.state.hp, [5, 4]);
+  const ignored = bank.score(firstCorrect.state, 1, 0);
+  assert.strictEqual(ignored.accepted, false);
+  const firstWrong = bank.score(fresh, 0, 0);
+  assert.strictEqual(firstWrong.finished, false);
+  assert.deepStrictEqual(firstWrong.state.hp, [4, 5]);
+  const catchUp = bank.score(firstWrong.state, 1, 1);
+  assert.strictEqual(catchUp.accepted, true);
+  assert.strictEqual(catchUp.correct, true);
+  assert.strictEqual(catchUp.finished, true);
+  assert.deepStrictEqual(catchUp.state.hp, [3, 5]);
+  const bothWrong = bank.score(firstWrong.state, 1, 2);
+  assert.strictEqual(bothWrong.finished, true);
+  assert.deepStrictEqual(bothWrong.state.hp, [4, 4]);
+  const repeat = bank.score(firstWrong.state, 0, 1);
+  assert.strictEqual(repeat.accepted, false);
+  const ko = bank.score({ answer: 1, hp: [1, 5], answered: [false, false], closed: false }, 0, 0);
+  assert.strictEqual(ko.finished, true);
+  assert.strictEqual(bank.winner(ko.state.hp, 1, 5), 1);
+  assert.strictEqual(bank.winner([3, 3], 5, 5), "draw");
+  assert.strictEqual(bank.winner([4, 2], 5, 5), 0);
+  assert.strictEqual(bank.winner([4, 2], 2, 5), null);
   const duelPage = fs.readFileSync(path.join(root, "duel.html"), "utf8");
+  const duelJs = fs.readFileSync(path.join(root, "js/duel.js"), "utf8");
   assert.ok(duelPage.indexOf("玩家一") !== -1);
   assert.ok(duelPage.indexOf("再來一局") !== -1);
+  assert.ok(duelPage.indexOf('id="choices-0"') !== -1);
+  assert.ok(duelPage.indexOf('id="choices-1"') !== -1);
+  assert.strictEqual(duelPage.indexOf("搶答"), -1);
+  assert.strictEqual(duelPage.indexOf("輪流"), -1);
+  assert.strictEqual(duelPage.indexOf("共 10 題"), -1);
+  assert.strictEqual(duelJs.indexOf("搶答"), -1);
   assert.strictEqual(duelPage.indexOf("assets/mascot/"), -1);
   const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
   assert.ok(home.indexOf("duel.html") !== -1);
   assert.ok(home.indexOf("雙人對戰") !== -1);
+  assert.ok(home.indexOf("同時") !== -1);
+  assert.strictEqual(home.indexOf("輪流"), -1);
+  assert.strictEqual(home.indexOf("共 10 題"), -1);
 }
 
 testMazes();

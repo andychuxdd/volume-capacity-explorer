@@ -14,7 +14,7 @@
       <a class="icon-btn" href="index.html">主頁</a>
       <div class="topbar-title">
         <strong>雙人對戰</strong>
-        <span>同一部平板，輪流作答</span>
+        <span>同一部平板，同時作答</span>
       </div>
       <div class="topbar-pills">
         <a class="icon-btn" href="index.html">回主頁</a>
@@ -43,7 +43,7 @@
         <div id="duel-setup" class="play-scroll">
           <section class="panel">
             <h2 id="setup-title">玩家一：選擇校服探險家</h2>
-            <p>兩位同學輪流使用這部平板。可以選擇相同的校服。</p>
+            <p>兩位同學共用這部平板。可以選擇相同的校服。</p>
             <div class="duel-hero-row">
               <button type="button" class="pick-card" data-setup-hero="boy">
                 <span class="pick-photo"><img src="assets/battle/player-boy-idle.png" alt=""></span>
@@ -58,9 +58,9 @@
         </div>
         <div id="duel-match" class="play-scroll" hidden>
           <section class="panel" id="duel-question">
-            <p class="kicker" id="duel-progress">第 1 題，共 10 題</p>
+            <p class="kicker" id="duel-progress">第 1 題，共 5 題</p>
             <p class="prompt" id="duel-stem"></p>
-            <p id="duel-note"></p>
+            <p id="duel-note">左邊是玩家一，右邊是玩家二。先按先計分。</p>
           </section>
           <section class="panel" id="duel-end" hidden>
             <h2 id="end-title">平手</h2>
@@ -71,7 +71,16 @@
           <button type="button" class="btn teal" id="setup-next" disabled>確認，換玩家二</button>
         </div>
         <div class="play-dock" id="duel-actions" hidden>
-          <div id="duel-choices" class="duel-choices"></div>
+          <div class="duel-boards" id="duel-boards">
+            <div class="duel-board">
+              <p class="duel-board-label" id="board-label-0">玩家一</p>
+              <div id="choices-0" class="duel-side"></div>
+            </div>
+            <div class="duel-board">
+              <p class="duel-board-label" id="board-label-1">玩家二</p>
+              <div id="choices-1" class="duel-side"></div>
+            </div>
+          </div>
           <div class="action-row" id="duel-end-actions" hidden>
             <button type="button" class="btn orange" id="rematch">再來一局</button>
             <a class="btn ghost" href="index.html">回主頁</a>

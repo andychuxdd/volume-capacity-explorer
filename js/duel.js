@@ -8,17 +8,18 @@
   var hp = [HP_MAX, HP_MAX];
   var round = [];
   var index = 0;
-  var locked = false;
+  var questionStamp = 0;
+  var race = null;
   var setupStep = 0;
 
   var setup = document.getElementById("duel-setup");
   var setupDock = document.getElementById("setup-dock");
   var match = document.getElementById("duel-match");
   var actions = document.getElementById("duel-actions");
+  var boards = document.getElementById("duel-boards");
   var endActions = document.getElementById("duel-end-actions");
   var setupTitle = document.getElementById("setup-title");
   var setupNext = document.getElementById("setup-next");
-  var choicesHost = document.getElementById("duel-choices");
   var nextBtn = document.getElementById("duel-next");
   var sheet = document.getElementById("sheet");
   var sheetKicker = document.getElementById("sheet-kicker");
@@ -28,14 +29,6 @@
 
   function playerName(side) {
     return side === 0 ? "玩家一" : "玩家二";
-  }
-
-  function other(side) {
-    return side === 0 ? 1 : 0;
-  }
-
-  function currentPlayer() {
-    return index % 2;
   }
 
   function setSprite(side, pose) {
@@ -59,18 +52,20 @@
   function renderLabels() {
     [0, 1].forEach(function (side) {
       var node = document.getElementById(side === 0 ? "p1-label" : "p2-label");
-      if (!node) return;
+      var board = document.getElementById("board-label-" + side);
       var hero = heroes[side] ? DuelBank.heroLabel(heroes[side]) : "未選擇";
-      node.textContent = playerName(side) + "　" + hero;
+      var text = playerName(side) + "　" + hero;
+      if (node) node.textContent = text;
+      if (board) board.textContent = playerName(side);
     });
   }
 
-  function showTurn() {
-    var side = currentPlayer();
-    document.getElementById("p1-card").classList.toggle("is-turn", side === 0);
-    document.getElementById("p2-card").classList.toggle("is-turn", side === 1);
+  function showRace() {
+    var open = race && !race.closed;
+    document.getElementById("p1-card").classList.toggle("is-turn", !!(open && !race.answered[0]));
+    document.getElementById("p2-card").classList.toggle("is-turn", !!(open && !race.answered[1]));
     var banner = document.getElementById("battle-banner");
-    if (banner) banner.textContent = playerName(side) + " 的回合";
+    if (banner) banner.textContent = open ? "同時作答" : "這一題結束";
   }
 
   function hideSheet() {
@@ -159,18 +154,6 @@
     }, EFFECT_MS);
   }
 
-  function outcome() {
-    if (hp[0] <= 0 && hp[1] <= 0) return "draw";
-    if (hp[0] <= 0) return 1;
-    if (hp[1] <= 0) return 0;
-    if (index >= round.length) {
-      if (hp[0] > hp[1]) return 0;
-      if (hp[1] > hp[0]) return 1;
-      return "draw";
-    }
-    return null;
-  }
-
   function outcomeText(result) {
     if (result === "draw") return "平手";
     return playerName(result) + " 勝出";
@@ -182,59 +165,85 @@
     document.getElementById("battle-banner").textContent = outcomeText(result);
     endPanel.hidden = false;
     document.getElementById("duel-question").hidden = true;
-    choicesHost.hidden = true;
+    boards.hidden = true;
     endActions.hidden = false;
     document.getElementById("end-title").textContent = outcomeText(result);
     document.getElementById("end-body").textContent =
       "玩家一 " + hp[0] + " 點體力，玩家二 " + hp[1] + " 點體力。";
-    locked = false;
   }
 
-  function ask() {
-    hideSheet();
-    nextBtn.hidden = true;
-    var done = outcome();
-    if (done !== null) {
-      showEnd(done);
-      return;
-    }
-    var q = round[index];
-    var side = currentPlayer();
-    endPanel.hidden = true;
-    endActions.hidden = true;
-    document.getElementById("duel-question").hidden = false;
-    choicesHost.hidden = false;
-    document.getElementById("duel-progress").textContent = "第 " + (index + 1) + " 題，共 10 題";
-    document.getElementById("duel-stem").textContent = q.stem;
-    document.getElementById("duel-note").textContent = playerName(side) + " 請作答。答對會減少對方體力，答錯會減少自己的體力。";
-    showTurn();
-    choicesHost.innerHTML = "";
+  function lockBoard(side, choiceIndex, correct) {
+    var host = document.getElementById("choices-" + side);
+    if (!host) return;
+    host.querySelectorAll("button").forEach(function (button, buttonIndex) {
+      button.disabled = true;
+      if (buttonIndex === choiceIndex) {
+        button.classList.add("is-picked");
+        button.classList.add(correct ? "is-right" : "is-wrong");
+      }
+    });
+  }
+
+  function fillBoard(side, q) {
+    var host = document.getElementById("choices-" + side);
+    host.innerHTML = "";
     q.choices.forEach(function (text, choiceIndex) {
       var button = document.createElement("button");
       button.type = "button";
       button.className = "choice";
       button.textContent = text;
-      button.addEventListener("click", function () { answer(choiceIndex); });
-      choicesHost.appendChild(button);
+      button.addEventListener("click", function () { answer(side, choiceIndex); });
+      host.appendChild(button);
     });
-    locked = false;
   }
 
-  function answer(choiceIndex) {
-    if (locked) return;
-    locked = true;
+  function ask() {
+    questionStamp += 1;
+    hideSheet();
+    var done = DuelBank.winner(hp, index, round.length);
+    if (done !== null) {
+      showEnd(done);
+      return;
+    }
     var q = round[index];
-    var side = currentPlayer();
-    var foe = other(side);
-    var correct = choiceIndex === q.answer;
-    choicesHost.hidden = true;
-    if (correct) {
-      hp[foe] = Math.max(0, hp[foe] - 1);
-    } else {
-      hp[side] = Math.max(0, hp[side] - 1);
+    race = { answer: q.answer, hp: hp.slice(), answered: [false, false], closed: false };
+    endPanel.hidden = true;
+    endActions.hidden = true;
+    boards.hidden = false;
+    document.getElementById("duel-question").hidden = false;
+    document.getElementById("duel-progress").textContent = "第 " + (index + 1) + " 題，共 " + round.length + " 題";
+    document.getElementById("duel-stem").textContent = q.stem;
+    document.getElementById("duel-note").textContent = "左邊是玩家一，右邊是玩家二。先按先計分。答錯後，另一位仍可作答。";
+    fillBoard(0, q);
+    fillBoard(1, q);
+    showRace();
+  }
+
+  function answer(side, choiceIndex) {
+    if (!race) return;
+    var result = DuelBank.score(race, side, choiceIndex);
+    if (!result.accepted) return;
+    race = result.state;
+    hp = result.state.hp.slice();
+    lockBoard(side, choiceIndex, result.correct);
+    if (result.finished) {
+      var foeHost = document.getElementById("choices-" + result.foe);
+      if (foeHost) {
+        foeHost.querySelectorAll("button").forEach(function (button) { button.disabled = true; });
+      }
     }
     renderHp();
+    showRace();
+    var stamp = questionStamp;
+    var finished = result.finished;
+    var correct = result.correct;
+    var foe = result.foe;
+    var q = round[index];
+    if (!finished) {
+      document.getElementById("duel-note").textContent = playerName(foe) + " 仍可作答。";
+    }
     window.setTimeout(function () {
+      if (stamp !== questionStamp) return;
       if (correct) {
         pose(side, "attack");
         pose(foe, "hit");
@@ -254,16 +263,16 @@
         else window.Sfx.bad();
       }
       window.setTimeout(function () {
+        if (stamp !== questionStamp) return;
+        if (!finished) return;
         index += 1;
-        var result = outcome();
+        var matchResult = DuelBank.winner(hp, index, round.length);
         var kicker = correct ? "答對了" : "答錯了";
-        var title = result === null
-          ? "下一題換 " + playerName(currentPlayer())
-          : outcomeText(result);
-        showSheet(kicker, title, q.explain, result === null ? "繼續" : "查看結果", function () {
+        var title = matchResult === null ? "下一題" : outcomeText(matchResult);
+        showSheet(kicker, title, q.explain, matchResult === null ? "繼續" : "查看結果", function () {
           hideSheet();
-          if (result === null) ask();
-          else showEnd(result);
+          if (matchResult === null) ask();
+          else showEnd(matchResult);
         });
       }, RESULT_MS);
     }, 50);
@@ -273,10 +282,12 @@
     round = DuelBank.deal();
     hp = [HP_MAX, HP_MAX];
     index = 0;
+    race = null;
     setup.hidden = true;
     setupDock.hidden = true;
     match.hidden = false;
     actions.hidden = false;
+    boards.hidden = false;
     endActions.hidden = true;
     setSprite(0, "idle");
     setSprite(1, "idle");
