@@ -789,6 +789,17 @@ body.duel-page .icon-btn {
 
 .duel-layout #duel-setup {
   overflow: auto;
+  padding-bottom: 18px;
+  scroll-padding-bottom: 18px;
+}
+
+.duel-layout #setup-hint {
+  margin: 16px 0 8px;
+}
+
+.duel-layout #setup-dock {
+  margin-top: 12px;
+  padding-top: 4px;
 }
 
 .duel-layout #duel-match {
