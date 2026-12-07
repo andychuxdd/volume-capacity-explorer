@@ -927,6 +927,26 @@ body.battle-page .topbar img { display: none; }
 
 .fighter.player { left: 3%; transform-origin: 50% 100%; }
 .fighter.boss { right: 2%; transform-origin: 50% 100%; }
+.duel-scene .fighter.left { left: 4%; right: auto; transform: none; }
+.duel-scene .fighter.right {
+  left: auto;
+  right: 4%;
+  transform: scaleX(-1);
+  transform-origin: 50% 100%;
+}
+.duel-scene .fighter.left.lunge { transform: translateX(8%) scale(1.03); }
+.duel-scene .fighter.right.lunge { transform: scaleX(-1) translateX(8%) scale(1.03); }
+.duel-scene .fighter.right.hurt { animation: battle-hurt-mirror 1.15s linear; }
+.hp-card.is-turn { outline: 3px solid var(--orange); outline-offset: 2px; }
+.duel-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.duel-hero-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.pick-card.is-selected { outline: 4px solid var(--orange); }
+@keyframes battle-hurt-mirror {
+  0%, 100% { transform: scaleX(-1) translateX(0); }
+  25% { transform: scaleX(-1) translateX(6px); }
+  50% { transform: scaleX(-1) translateX(-4px); }
+  75% { transform: scaleX(-1) translateX(3px); }
+}
 .fighter.lunge.player { transform: translateX(8%) scale(1.03); }
 .fighter.lunge.boss { transform: translateX(-7%) scale(1.03); }
 .fighter.hurt { animation: battle-hurt 1.15s linear; }

@@ -268,10 +268,56 @@ function testNoOldMascot() {
   assert.ok(fs.readFileSync(path.join(root, "js/battle.js"), "utf8").indexOf("探險衝擊") !== -1);
 }
 
+function testDuel() {
+  const bankContext = { console: console, globalThis: null };
+  bankContext.globalThis = bankContext;
+  vm.createContext(bankContext);
+  vm.runInContext(fs.readFileSync(path.join(root, "js/duel-bank.js"), "utf8"), bankContext);
+  const bank = bankContext.DuelBank;
+  assert.strictEqual(bank.questions.length, 20, "duel bank should have 20 questions");
+  const ids = {};
+  bank.questions.forEach(function (item) {
+    assert.ok(!ids[item.id], "duplicate id " + item.id);
+    ids[item.id] = true;
+    assert.ok(item.answer >= 0 && item.answer < item.choices.length, item.id);
+    const blob = item.stem + item.choices.join("") + item.explain;
+    assert.ok(!/\bml\b/.test(blob) && !/\bML\b/.test(blob), item.id + " unit case");
+    assert.strictEqual(blob.indexOf("容積"), -1, item.id);
+  });
+  const text = JSON.stringify(bank.questions);
+  ["cm³", "mL", "m³", "升高了", "升高至", "下降了", "下降至"].forEach(function (token) {
+    assert.ok(text.indexOf(token) !== -1, "bank missing " + token);
+  });
+  let seed = 7;
+  function rng() {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  }
+  const dealt = bank.deal(rng);
+  assert.strictEqual(dealt.length, 10);
+  const seen = {};
+  dealt.forEach(function (item, index) {
+    assert.ok(!seen[item.id], "repeat in match");
+    seen[item.id] = true;
+    const player = index % 2;
+    assert.ok(player === 0 || player === 1);
+  });
+  assert.strictEqual(dealt.filter(function (_, index) { return index % 2 === 0; }).length, 5);
+  assert.strictEqual(dealt.filter(function (_, index) { return index % 2 === 1; }).length, 5);
+  const duelPage = fs.readFileSync(path.join(root, "duel.html"), "utf8");
+  assert.ok(duelPage.indexOf("玩家一") !== -1);
+  assert.ok(duelPage.indexOf("再來一局") !== -1);
+  assert.strictEqual(duelPage.indexOf("assets/mascot/"), -1);
+  const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.ok(home.indexOf("duel.html") !== -1);
+  assert.ok(home.indexOf("雙人對戰") !== -1);
+}
+
 testMazes();
 testPour();
 testDraw();
 testUnitsInSource();
 testHeroGate();
 testNoOldMascot();
+testDuel();
 console.log("logic checks passed");

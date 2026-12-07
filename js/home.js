@@ -60,6 +60,7 @@
   if (!heroName) {
     document.querySelectorAll(".level-card a").forEach(function (link) {
       var file = link.getAttribute("href");
+      if (file === "duel.html") return;
       if (file && /\.html$/.test(file)) link.href = "select.html?next=" + encodeURIComponent(file);
     });
   }
