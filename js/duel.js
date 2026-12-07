@@ -170,6 +170,10 @@
     document.getElementById("end-title").textContent = outcomeText(result);
     document.getElementById("end-body").textContent =
       "玩家一 " + hp[0] + " 點體力，玩家二 " + hp[1] + " 點體力。";
+    if (window.Sfx) {
+      if (result === "draw" && window.Sfx.draw) window.Sfx.draw();
+      else if (window.Sfx.win) window.Sfx.win();
+    }
   }
 
   function lockBoard(side, choiceIndex, correct) {
@@ -223,6 +227,7 @@
     if (!race) return;
     var result = DuelBank.score(race, side, choiceIndex);
     if (!result.accepted) return;
+    if (window.Sfx && window.Sfx.tap) window.Sfx.tap();
     race = result.state;
     hp = result.state.hp.slice();
     lockBoard(side, choiceIndex, result.correct);
@@ -259,8 +264,13 @@
       }
       flashScene();
       if (window.Sfx) {
-        if (correct) window.Sfx.ok();
-        else window.Sfx.bad();
+        if (correct) {
+          window.Sfx.ok();
+          if (window.Sfx.attack) window.Sfx.attack();
+        } else {
+          window.Sfx.bad();
+          if (window.Sfx.hit) window.Sfx.hit();
+        }
       }
       window.setTimeout(function () {
         if (stamp !== questionStamp) return;

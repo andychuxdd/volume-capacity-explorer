@@ -212,6 +212,7 @@
     var blow = Battle.hitBoss();
     document.getElementById("submit").disabled = true;
     if (blow.bossDead) {
+      window.setTimeout(function () { if (window.Sfx && Sfx.win) Sfx.win(); }, 1200);
       Progress.record("level3", sessionStars, true);
       document.getElementById("play-area").hidden = true;
       document.querySelector(".action-bar").hidden = true;
@@ -350,6 +351,7 @@
     var hurt = Battle.hitPlayer();
     if (hurt.playerDead) {
       finished = true;
+      window.setTimeout(function () { if (window.Sfx && Sfx.lose) Sfx.lose(); }, 1200);
       document.getElementById("submit").disabled = true;
       banner(document.getElementById("draw-feedback"), {
         ok: false,

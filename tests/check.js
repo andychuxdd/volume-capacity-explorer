@@ -347,6 +347,92 @@ function testDuel() {
   assert.strictEqual(home.indexOf("共 10 題"), -1);
 }
 
+function testSfx() {
+  const text = fs.readFileSync(path.join(root, "js/sfx.js"), "utf8");
+  assert.ok(text.indexOf("capvol-mute") !== -1);
+  assert.ok(text.indexOf("pointerdown") !== -1 && text.indexOf("touchstart") !== -1 && text.indexOf("click") !== -1);
+  ["ok", "bad", "tap", "attack", "hit", "win", "lose", "draw"].forEach(function (name) {
+    assert.ok(text.indexOf(name + ": function") !== -1, "missing cue " + name);
+  });
+  assert.strictEqual(text.indexOf("loop = true"), -1, "no looping audio");
+  assert.ok(text.indexOf("0.34") !== -1, "correct cue should be louder than a whisper");
+  const battle = fs.readFileSync(path.join(root, "js/battle.js"), "utf8");
+  assert.ok(battle.indexOf("Sfx.ok") !== -1 && battle.indexOf("Sfx.attack") !== -1);
+  assert.ok(battle.indexOf("Sfx.bad") !== -1 && battle.indexOf("Sfx.hit") !== -1);
+  ["js/level2.js", "js/level3.js"].forEach(function (file) {
+    const src = fs.readFileSync(path.join(root, file), "utf8");
+    assert.ok(src.indexOf("Battle.hitBoss") !== -1, file);
+    assert.ok(src.indexOf("Battle.hitPlayer") !== -1, file);
+    assert.ok(src.indexOf("Sfx.win") !== -1 && src.indexOf("Sfx.lose") !== -1, file);
+  });
+  const duelJs = fs.readFileSync(path.join(root, "js/duel.js"), "utf8");
+  ["tap", "attack", "hit", "win", "draw"].forEach(function (name) {
+    assert.ok(duelJs.indexOf("Sfx." + name) !== -1, "duel missing " + name);
+  });
+  ["index.html", "duel.html", "level1.html", "level2.html", "level3.html"].forEach(function (file) {
+    const page = fs.readFileSync(path.join(root, file), "utf8");
+    assert.ok(page.indexOf("data-sound-toggle") !== -1, file);
+    assert.ok(page.indexOf("data-sound-label") !== -1, file);
+  });
+  let starts = 0;
+  let stops = 0;
+  function Param() {}
+  Param.prototype.setValueAtTime = function () {};
+  Param.prototype.exponentialRampToValueAtTime = function () {};
+  function Gain() { this.gain = new Param(); this.gain.value = 1; }
+  Gain.prototype.connect = function () {};
+  function Osc() { this.frequency = new Param(); this.type = "sine"; }
+  Osc.prototype.connect = function () {};
+  Osc.prototype.start = function () { starts += 1; };
+  Osc.prototype.stop = function () { stops += 1; };
+  function Buf() {}
+  Buf.prototype.connect = function () {};
+  Buf.prototype.start = function () { starts += 1; };
+  Buf.prototype.stop = function () { stops += 1; };
+  function Filter() { this.frequency = new Param(); }
+  Filter.prototype.connect = function () {};
+  function Ctx() { this.currentTime = 0; this.state = "running"; this.sampleRate = 8000; this.destination = {}; }
+  Ctx.prototype.resume = function () { this.state = "running"; };
+  Ctx.prototype.createGain = function () { return new Gain(); };
+  Ctx.prototype.createDynamicsCompressor = function () {
+    return { threshold: { value: 0 }, knee: { value: 0 }, ratio: { value: 0 }, attack: { value: 0 }, release: { value: 0 }, connect: function () {} };
+  };
+  Ctx.prototype.createOscillator = function () { return new Osc(); };
+  Ctx.prototype.createBuffer = function () { return { getChannelData: function () { return new Float32Array(8); } }; };
+  Ctx.prototype.createBufferSource = function () { return new Buf(); };
+  Ctx.prototype.createBiquadFilter = function () { return new Filter(); };
+  const store = {};
+  const sandbox = {
+    console: console,
+    setTimeout: function (fn) { return setTimeout(fn, 0); },
+    localStorage: { getItem: function (k) { return store[k] || null; }, setItem: function (k, v) { store[k] = v; } },
+    document: { querySelectorAll: function () { return []; } },
+    AudioContext: Ctx,
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  sandbox.addEventListener = function () {};
+  vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(root, "js/sfx.js"), "utf8"), sandbox);
+  const sfx = sandbox.Sfx;
+  sfx.init();
+  sfx.ok();
+  sfx.attack();
+  const heard = starts;
+  assert.ok(heard >= 4, "cues should start oscillators");
+  sfx.toggle();
+  assert.strictEqual(store["capvol-mute"], "1");
+  assert.ok(stops > 0, "mute should stop current cues");
+  const after = starts;
+  sfx.bad();
+  sfx.win();
+  assert.strictEqual(starts, after, "muted cues stay silent");
+  sfx.toggle();
+  assert.strictEqual(store["capvol-mute"], "0");
+  sfx.tap();
+  assert.ok(starts > after);
+}
+
 testMazes();
 testPour();
 testDraw();
@@ -354,4 +440,5 @@ testUnitsInSource();
 testHeroGate();
 testNoOldMascot();
 testDuel();
+testSfx();
 console.log("logic checks passed");

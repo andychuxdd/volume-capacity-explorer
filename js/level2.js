@@ -98,6 +98,7 @@
     nextBtn.hidden = true;
     retryBtn.hidden = true;
     setMascot("cheer");
+    if (window.Sfx && Sfx.win) Sfx.win();
     addDockLink("index.html", "回主頁", "teal");
   }
 
@@ -120,6 +121,7 @@
       pourBtn.disabled = true;
       if (blow.bossDead) {
         finished = true;
+        window.setTimeout(function () { if (window.Sfx && Sfx.win) Sfx.win(); }, 1200);
         nextBtn.hidden = true;
         addDockLink("level3.html", "下一關", "teal");
         addDockLink("index.html", "回主頁", "ghost");
@@ -131,6 +133,7 @@
       setMascot("oops");
       if (hurt.playerDead) {
         finished = true;
+        window.setTimeout(function () { if (window.Sfx && Sfx.lose) Sfx.lose(); }, 1200);
         retryBtn.hidden = true;
         feedback.innerHTML = "<div class=\"banner bad\"><strong>體力用盡</strong><p>再挑戰一次，魔王的體力會回復。</p></div>";
         var again = document.createElement("button");

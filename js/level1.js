@@ -148,6 +148,7 @@
       var hurt = Battle.hitPlayer();
       setTimeout(function () {
         if (hurt.playerDead) {
+          if (window.Sfx && Sfx.lose) Sfx.lose();
           showSheet({
             kicker: "體力用盡",
             title: "再挑戰一次",
@@ -176,7 +177,8 @@
   function finishStage() {
     var last = stageIndex === stages.length - 1;
     if (last) Progress.record("level1", sessionStars, true);
-    Sfx.ok();
+    if (last && Sfx.win) Sfx.win();
+    else Sfx.ok();
     showSheet({
       kicker: last ? "第一關完成" : "實驗房完成",
       title: "目前星星 " + sessionStars,

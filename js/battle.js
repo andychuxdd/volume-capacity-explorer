@@ -220,7 +220,10 @@
       shake(bossHp <= 0);
       flashScene();
       say(bossHp > 0 ? "攻擊成功" : "容量魔王退卻了");
-      if (root.Sfx) root.Sfx.ok();
+      if (root.Sfx) {
+        root.Sfx.ok();
+        if (root.Sfx.attack) root.Sfx.attack();
+      }
       render();
       var fill = el("boss-hp-fill");
       if (fill) {
@@ -248,7 +251,10 @@
       shake(playerHp <= 0);
       flashScene();
       say(playerHp > 0 ? "受到反擊" : "體力用盡");
-      if (root.Sfx) root.Sfx.bad();
+      if (root.Sfx) {
+        root.Sfx.bad();
+        if (root.Sfx.hit) root.Sfx.hit();
+      }
       render();
       var fill = el("player-hp-fill");
       if (fill) {
