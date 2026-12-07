@@ -10,15 +10,13 @@
   var index = 0;
   var questionStamp = 0;
   var race = null;
-  var setupStep = 0;
+  var blowToken = 0;
 
   var setup = document.getElementById("duel-setup");
   var setupDock = document.getElementById("setup-dock");
   var match = document.getElementById("duel-match");
-  var actions = document.getElementById("duel-actions");
   var boards = document.getElementById("duel-boards");
   var endActions = document.getElementById("duel-end-actions");
-  var setupTitle = document.getElementById("setup-title");
   var setupNext = document.getElementById("setup-next");
   var nextBtn = document.getElementById("duel-next");
   var sheet = document.getElementById("sheet");
@@ -188,6 +186,63 @@
     });
   }
 
+  function clearFx() {
+    [0, 1].forEach(function (side) {
+      var img = document.getElementById(side === 0 ? "duel-left" : "duel-right");
+      if (!img) return;
+      img.classList.remove("lunge", "hurt");
+      setSprite(side, "idle");
+    });
+    var node = document.querySelector(".duel-scene");
+    if (!node) return;
+    node.classList.remove("shake", "shake-hard");
+    node.querySelectorAll(".dmg, .skill-pop, .hit-burst, .battle-flash").forEach(function (el) {
+      el.remove();
+    });
+  }
+
+  function cupMarkup(spec) {
+    var max = spec.max;
+    var water = Math.max(0, Math.min(max, spec.water));
+    var top = 16;
+    var bottom = 172;
+    var left = 28;
+    var right = 132;
+    var innerTop = 28;
+    var innerBottom = 164;
+    var innerLeft = 38;
+    var innerRight = 122;
+    var span = innerBottom - innerTop;
+    var y = innerBottom - (water / max) * span;
+    var ticks = 4;
+    var html = '<svg class="duel-cup" viewBox="0 0 160 188" role="img" aria-label="量杯側視圖">';
+    html += '<rect x="' + innerLeft + '" y="' + y + '" width="' + (innerRight - innerLeft) + '" height="' + (innerBottom - y) + '" fill="#8FD8F7"/>';
+    html += '<line x1="' + innerLeft + '" y1="' + y + '" x2="' + innerRight + '" y2="' + y + '" stroke="#0E9AA7" stroke-width="3"/>';
+    for (var i = 0; i <= ticks; i += 1) {
+      var ty = innerBottom - (i / ticks) * span;
+      var val = max * i / ticks;
+      var label = Math.abs(val - Math.round(val)) < 0.05 ? String(Math.round(val)) : val.toFixed(1);
+      html += '<line x1="' + (innerRight - 18) + '" y1="' + ty + '" x2="' + (innerRight - 2) + '" y2="' + ty + '" stroke="#163A45" stroke-width="2"/>';
+      html += '<text x="' + (innerRight - 20) + '" y="' + (ty + 4) + '" text-anchor="end" font-size="11" fill="#163A45">' + label + "</text>";
+    }
+    html += '<text x="' + left + '" y="13" font-size="12" fill="#163A45">' + spec.unit + "</text>";
+    html += '<path d="M' + left + " " + top + " V" + bottom + " H" + right + " V" + top + '" fill="none" stroke="#1565C0" stroke-width="4"/>';
+    html += "</svg>";
+    return html;
+  }
+
+  function showCup(spec) {
+    var host = document.getElementById("duel-cup");
+    if (!host) return;
+    if (!spec) {
+      host.hidden = true;
+      host.innerHTML = "";
+      return;
+    }
+    host.hidden = false;
+    host.innerHTML = cupMarkup(spec);
+  }
+
   function fillBoard(side, q) {
     var host = document.getElementById("choices-" + side);
     host.innerHTML = "";
@@ -218,44 +273,26 @@
     document.getElementById("duel-progress").textContent = "第 " + (index + 1) + " 題，共 " + round.length + " 題";
     document.getElementById("duel-stem").textContent = q.stem;
     document.getElementById("duel-note").textContent = "左邊是玩家一，右邊是玩家二。先按先計分。答錯後，另一位仍可作答。";
+    showCup(q.cup);
     fillBoard(0, q);
     fillBoard(1, q);
     showRace();
   }
 
-  function answer(side, choiceIndex) {
-    if (!race) return;
-    var result = DuelBank.score(race, side, choiceIndex);
-    if (!result.accepted) return;
-    if (window.Sfx && window.Sfx.tap) window.Sfx.tap();
-    race = result.state;
-    hp = result.state.hp.slice();
-    lockBoard(side, choiceIndex, result.correct);
-    if (result.finished) {
-      var foeHost = document.getElementById("choices-" + result.foe);
-      if (foeHost) {
-        foeHost.querySelectorAll("button").forEach(function (button) { button.disabled = true; });
-      }
-    }
-    renderHp();
-    showRace();
-    var stamp = questionStamp;
-    var finished = result.finished;
-    var correct = result.correct;
-    var foe = result.foe;
-    var q = round[index];
-    if (!finished) {
-      document.getElementById("duel-note").textContent = playerName(foe) + " 仍可作答。";
-    }
+  function playAfterPopup(stamp, side, foe, correct, damaged, finished) {
+    var token = blowToken;
     window.setTimeout(function () {
-      if (stamp !== questionStamp) return;
+      if (stamp !== questionStamp || token !== blowToken) return;
+      if (sheet && !sheet.hidden) return;
       if (correct) {
         pose(side, "attack");
-        pose(foe, "hit");
+        if (damaged) {
+          pose(foe, "hit");
+          floatText(foe, hp[foe] <= 0 ? "擊破" : "-1", "skill-hit");
+          burst(foe);
+          shake(hp[foe] <= 0);
+        }
         castSkill("探險衝擊");
-        floatText(foe, hp[foe] <= 0 ? "擊破" : "-1", "skill-hit");
-        burst(foe);
-        shake(hp[foe] <= 0);
       } else {
         pose(side, "hit");
         floatText(side, hp[side] <= 0 ? "倒地" : "-1", "hurt");
@@ -277,15 +314,50 @@
         if (!finished) return;
         index += 1;
         var matchResult = DuelBank.winner(hp, index, round.length);
-        var kicker = correct ? "答對了" : "答錯了";
-        var title = matchResult === null ? "下一題" : outcomeText(matchResult);
-        showSheet(kicker, title, q.explain, matchResult === null ? "繼續" : "查看結果", function () {
-          hideSheet();
-          if (matchResult === null) ask();
-          else showEnd(matchResult);
-        });
+        if (matchResult === null) ask();
+        else showEnd(matchResult);
       }, RESULT_MS);
     }, 50);
+  }
+
+  function answer(side, choiceIndex) {
+    if (!race) return;
+    var result = DuelBank.score(race, side, choiceIndex);
+    if (!result.accepted) return;
+    if (window.Sfx && window.Sfx.tap) window.Sfx.tap();
+    race = result.state;
+    hp = result.state.hp.slice();
+    lockBoard(side, choiceIndex, result.correct);
+    if (result.finished) {
+      var foeHost = document.getElementById("choices-" + result.foe);
+      if (foeHost) {
+        foeHost.querySelectorAll("button").forEach(function (button) { button.disabled = true; });
+      }
+    }
+    renderHp();
+    showRace();
+    var stamp = questionStamp;
+    var finished = result.finished;
+    var correct = result.correct;
+    var damaged = result.damaged;
+    var foe = result.foe;
+    var q = round[index];
+    if (!finished) {
+      document.getElementById("duel-note").textContent = playerName(foe) + " 仍可作答。";
+      playAfterPopup(stamp, side, foe, correct, damaged, false);
+      return;
+    }
+    blowToken += 1;
+    clearFx();
+    index += 1;
+    var matchResult = DuelBank.winner(hp, index, round.length);
+    index -= 1;
+    var kicker = correct ? "答對了" : "答錯了";
+    var title = matchResult === null ? "這一題結束" : outcomeText(matchResult);
+    showSheet(kicker, title, q.explain, "繼續", function () {
+      hideSheet();
+      playAfterPopup(stamp, side, foe, correct, damaged, true);
+    });
   }
 
   function startMatch() {
@@ -296,7 +368,6 @@
     setup.hidden = true;
     setupDock.hidden = true;
     match.hidden = false;
-    actions.hidden = false;
     boards.hidden = false;
     endActions.hidden = true;
     setSprite(0, "idle");
@@ -307,13 +378,12 @@
   }
 
   function paintSetup() {
-    var picking = setupStep === 0 ? 0 : 1;
-    setupTitle.textContent = playerName(picking) + "：選擇校服探險家";
     document.querySelectorAll("[data-setup-hero]").forEach(function (button) {
-      button.classList.toggle("is-selected", button.getAttribute("data-setup-hero") === heroes[picking]);
+      var side = Number(button.getAttribute("data-setup-side"));
+      button.classList.toggle("is-selected", button.getAttribute("data-setup-hero") === heroes[side]);
     });
-    setupNext.disabled = !heroes[picking];
-    setupNext.textContent = setupStep === 0 ? "確認，換玩家二" : "開始對戰";
+    setupNext.disabled = !(heroes[0] && heroes[1]);
+    setupNext.textContent = "開始對戰";
     renderLabels();
     if (heroes[0]) setSprite(0, "idle");
     if (heroes[1]) setSprite(1, "idle");
@@ -321,18 +391,13 @@
 
   document.querySelectorAll("[data-setup-hero]").forEach(function (button) {
     button.addEventListener("click", function () {
-      heroes[setupStep] = button.getAttribute("data-setup-hero");
+      heroes[Number(button.getAttribute("data-setup-side"))] = button.getAttribute("data-setup-hero");
       paintSetup();
     });
   });
 
   setupNext.addEventListener("click", function () {
-    if (!heroes[setupStep]) return;
-    if (setupStep === 0) {
-      setupStep = 1;
-      paintSetup();
-      return;
-    }
+    if (!heroes[0] || !heroes[1]) return;
     startMatch();
   });
 

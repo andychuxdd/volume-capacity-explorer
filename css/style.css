@@ -749,6 +749,55 @@ body.battle-page .topbar img { display: none; }
   overflow: hidden;
 }
 
+.battle-layout.duel-layout {
+  grid-template-rows: 42dvh minmax(0, 1fr);
+  gap: 6px;
+  margin-top: 4px;
+}
+
+body.duel-page .wrap {
+  padding-top: 0;
+  padding-bottom: 0;
+  gap: 0;
+}
+
+body.duel-page .topbar {
+  height: 7dvh;
+  max-height: 7dvh;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border-radius: 16px;
+  overflow: hidden;
+  flex: none;
+}
+
+body.duel-page .topbar-title strong { font-size: 16px; line-height: 1.2; }
+body.duel-page .topbar-title span { font-size: 12px; line-height: 1.2; }
+body.duel-page .icon-btn {
+  min-height: 0;
+  height: calc(7dvh - 12px);
+  max-height: calc(7dvh - 12px);
+  padding: 0 8px;
+}
+
+.duel-layout .battle-play {
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.duel-layout #duel-setup {
+  overflow: auto;
+}
+
+.duel-layout #duel-match {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .battle-scene {
   position: relative;
   overflow: hidden;
@@ -763,6 +812,22 @@ body.battle-page .topbar img { display: none; }
   height: 100%;
   max-height: min(22vh, 200px);
 }
+
+body.duel-page .duel-scene {
+  height: 42dvh;
+  max-height: 42dvh;
+  min-height: 0;
+}
+
+.duel-scene .battle-banner {
+  font-size: 18px;
+  line-height: 1.35;
+  min-height: 36px;
+  padding: 6px 14px;
+  white-space: nowrap;
+}
+
+.duel-scene #p2-card { text-align: right; }
 
 .arena-floor {
   display: none;
@@ -927,10 +992,18 @@ body.battle-page .topbar img { display: none; }
 
 .fighter.player { left: 3%; transform-origin: 50% 100%; }
 .fighter.boss { right: 2%; transform-origin: 50% 100%; }
-.duel-scene .fighter.left { left: 4%; right: auto; transform: none; }
+.duel-scene .fighter {
+  height: 74%;
+  width: auto;
+  max-width: 34%;
+  object-fit: contain;
+  object-position: center bottom;
+  bottom: 2%;
+}
+.duel-scene .fighter.left { left: 20%; right: auto; transform: none; }
 .duel-scene .fighter.right {
   left: auto;
-  right: 4%;
+  right: 20%;
   transform: scaleX(-1);
   transform-origin: 50% 100%;
 }
@@ -940,9 +1013,50 @@ body.battle-page .topbar img { display: none; }
 .hp-card.is-turn { outline: 3px solid var(--orange); outline-offset: 2px; }
 .duel-boards {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(128px, 0.9fr) minmax(0, 1.15fr);
+  gap: 8px;
   width: 100%;
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.duel-board {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.duel-layout #duel-question {
+  margin: 0;
+  max-height: none;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 10px;
+}
+.duel-layout #duel-question .prompt {
+  font-size: 18px;
+  margin: 4px 0;
+}
+.duel-layout #duel-end,
+.duel-layout #duel-end-actions {
+  margin-top: 8px;
+}
+.duel-hero-row .pick-photo {
+  aspect-ratio: auto;
+  height: 168px;
+  min-height: 168px;
+  max-height: 168px;
+}
+.duel-cup {
+  display: block;
+  width: 100%;
+  height: 132px;
+  margin: 4px 0;
+}
+.duel-hero-row .pick-name {
+  min-height: 48px;
+  font-size: 16px;
+  white-space: normal;
 }
 .duel-board-label {
   margin: 0 0 6px;
@@ -953,10 +1067,14 @@ body.battle-page .topbar img { display: none; }
 .duel-side {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(64px, 1fr);
   gap: 6px;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 .duel-side .choice {
-  min-height: 52px;
+  min-height: 64px;
+  height: 100%;
   font-size: 16px;
   line-height: 1.25;
   padding: 8px;
@@ -1285,20 +1403,25 @@ html.need-hero body { visibility: hidden; }
 }
 
 .pick-photo {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  position: relative;
+  display: block;
+  width: 100%;
   aspect-ratio: 5 / 5.4;
+  min-height: 240px;
   overflow: hidden;
   background: radial-gradient(circle at 50% 38%, #f3f3f3 0%, #d5d5d5 82%);
 }
 
 .pick-photo img {
-  width: auto;
-  max-width: 92%;
-  height: 96%;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
   object-fit: contain;
   object-position: center bottom;
+  box-sizing: border-box;
+  padding: 0 4%;
 }
 
 .pick-name {
@@ -1331,7 +1454,6 @@ html.need-hero body { visibility: hidden; }
 @media (max-width: 640px) {
   .pick { width: min(560px, calc(100% - 24px)); padding-top: 24px; }
   .pick-grid { grid-template-columns: 1fr; gap: 28px; }
-  .pick-photo { aspect-ratio: 4 / 3.4; }
-  .pick-photo img { height: 100%; }
+  .pick-photo { aspect-ratio: 4 / 3.4; min-height: 220px; }
   .pick-name { min-height: 64px; }
 }

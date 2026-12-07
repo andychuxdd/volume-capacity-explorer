@@ -316,7 +316,8 @@ function testDuel() {
   assert.strictEqual(catchUp.accepted, true);
   assert.strictEqual(catchUp.correct, true);
   assert.strictEqual(catchUp.finished, true);
-  assert.deepStrictEqual(catchUp.state.hp, [3, 5]);
+  assert.deepStrictEqual(catchUp.state.hp, [4, 5], "catch-up must not take a second HP");
+  assert.strictEqual(catchUp.damaged, false);
   const bothWrong = bank.score(firstWrong.state, 1, 2);
   assert.strictEqual(bothWrong.finished, true);
   assert.deepStrictEqual(bothWrong.state.hp, [4, 4]);
@@ -334,6 +335,23 @@ function testDuel() {
   assert.ok(duelPage.indexOf("再來一局") !== -1);
   assert.ok(duelPage.indexOf('id="choices-0"') !== -1);
   assert.ok(duelPage.indexOf('id="choices-1"') !== -1);
+  assert.ok(duelPage.indexOf("duel-layout") !== -1);
+  const css = fs.readFileSync(path.join(root, "css/style.css"), "utf8");
+  assert.ok(css.indexOf("minmax(96px, min(22vh, 200px))") !== -1, "levels keep the short battle row");
+  assert.ok(css.indexOf("height: 7dvh") !== -1 && css.indexOf("42dvh") !== -1);
+  assert.ok(css.indexOf(".duel-scene .fighter") !== -1 && css.indexOf("object-fit: contain") !== -1);
+  assert.strictEqual(css.indexOf("object-fit: fill"), -1);
+  assert.ok(css.indexOf("min-height: 64px") !== -1);
+  assert.ok(css.indexOf("position: absolute") !== -1 && css.indexOf("min-height: 240px") !== -1, "portraits need a real box");
+  assert.strictEqual(fs.readFileSync(path.join(root, "level1.html"), "utf8").indexOf("duel-layout"), -1);
+  assert.strictEqual(duelPage.indexOf("hp-card boss"), -1);
+  assert.ok(duelPage.indexOf('id="setup-p1"') !== -1 && duelPage.indexOf('id="setup-p2"') !== -1);
+  assert.ok(duelJs.indexOf("function playAfterPopup") !== -1);
+  ["w1", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "j3", "j4"].forEach(function (id) {
+    const item = bank.questions.filter(function (q) { return q.id === id; })[0];
+    assert.ok(item.cup && item.cup.water > 0 && item.cup.max >= item.cup.water, id + " cup");
+    assert.ok(item.cup.unit === "mL" || item.cup.unit === "L" || item.cup.unit === "cm³", id);
+  });
   assert.strictEqual(duelPage.indexOf("搶答"), -1);
   assert.strictEqual(duelPage.indexOf("輪流"), -1);
   assert.strictEqual(duelPage.indexOf("共 10 題"), -1);
